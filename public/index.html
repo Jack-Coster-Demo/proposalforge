@@ -7,6 +7,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.21.3/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -24,6 +25,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   background:radial-gradient(ellipse 70% 55% at 10% 0%,rgba(46,74,107,.5) 0%,transparent 60%),
              radial-gradient(ellipse 45% 40% at 90% 90%,rgba(200,169,110,.06) 0%,transparent 55%)}
 #root{position:relative;z-index:1;display:flex;flex-direction:column}
+
+/* TOPBAR */
 .tb{height:var(--th);flex-shrink:0;display:flex;align-items:center;gap:11px;padding:0 22px;background:var(--glass);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);z-index:50}
 .logo{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--accent);letter-spacing:-.5px;white-space:nowrap}
 .logo b{color:var(--white);font-weight:inherit}
@@ -38,6 +41,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .bg-r{background:rgba(217,92,92,.13);color:#f09090;border:1px solid rgba(217,92,92,.25)}
 .bg-a{background:rgba(200,169,110,.13);color:var(--accent);border:1px solid rgba(200,169,110,.25)}
 .bg-b{background:rgba(74,144,196,.13);color:var(--blue);border:1px solid rgba(74,144,196,.25)}
+
+/* STAGE NAV */
 .snav{height:var(--nh);flex-shrink:0;display:flex;align-items:stretch;padding:0 22px;background:rgba(13,27,42,.42);border-bottom:1px solid var(--border);overflow-x:auto}
 .snav::-webkit-scrollbar{height:0}
 .stab{display:flex;align-items:center;gap:5px;padding:0 14px;font-size:.7rem;font-weight:600;letter-spacing:.3px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .17s;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
@@ -46,7 +51,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .sn{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;font-size:.56rem;background:var(--nm);color:var(--muted)}
 .stab.act .sn{background:var(--accent);color:var(--navy)}
 .ecnt{font-size:.58rem;padding:1px 5px;border-radius:10px;background:rgba(217,92,92,.18);color:#f09090;margin-left:1px}
+
+/* BODY */
 .body{display:flex;flex:1;overflow:hidden;min-height:0}
+
+/* SIDEBAR */
 .sb{width:var(--sw);flex-shrink:0;display:flex;flex-direction:column;background:rgba(13,27,42,.66);border-right:1px solid var(--border);overflow-y:auto}
 .sb::-webkit-scrollbar{width:3px}.sb::-webkit-scrollbar-thumb{background:rgba(200,169,110,.13);border-radius:2px}
 .pbw{padding:11px 15px 7px}.pbr{font-size:.64rem;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between}
@@ -58,13 +67,19 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:var(--nm);border:1px solid var(--muted)}
 .dot.g{background:var(--green);border-color:var(--green)}.dot.a{background:var(--accent);border-color:var(--accent)}
 .shr{height:1px;background:var(--border);margin:7px 0}
+
+/* CONTENT */
 .ct{flex:1;padding:20px 24px;overflow-y:auto;min-height:0}
 .ct::-webkit-scrollbar{width:4px}.ct::-webkit-scrollbar-thumb{background:rgba(200,169,110,.13);border-radius:2px}
 .sch{margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
 .sref{font-size:.63rem;color:var(--accent);font-family:'JetBrains Mono',monospace;font-weight:500;margin-bottom:2px}
 .stitle{font-family:'DM Serif Display',serif;font-size:1.25rem}.sdesc{font-size:.77rem;color:var(--muted);margin-top:4px;line-height:1.5}
+
+/* BATCH BAR */
 .bbr{display:flex;align-items:center;gap:9px;padding:9px 13px;margin-bottom:14px;background:rgba(200,169,110,.06);border:1px solid rgba(200,169,110,.17);border-radius:7px}
 .bbi{font-size:.75rem;color:var(--muted);flex:1;line-height:1.4}.bbi strong{color:var(--white)}
+
+/* REQ CARD */
 .rc{background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:14px;overflow:hidden;transition:border-color .17s}
 .rc:hover{border-color:rgba(200,169,110,.26)}.rc.flagged{border-color:rgba(217,92,92,.35)}.rc.approved{border-color:rgba(76,175,122,.28)}
 .rh{display:flex;align-items:flex-start;gap:8px;padding:10px 13px;background:rgba(0,0,0,.15);border-bottom:1px solid var(--border)}
@@ -86,12 +101,16 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .resp.ai{border-color:rgba(200,169,110,.27);background:rgba(200,169,110,.03)}.resp.ed{border-color:rgba(76,175,122,.27)}
 .wc{font-size:.59rem;color:var(--muted);text-align:right;margin-top:2px}
 .fa{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;align-items:center}
+
+/* GENERATING */
 .gb{padding:9px 11px;background:rgba(0,0,0,.2);border:1px solid rgba(200,169,110,.17);border-radius:6px;min-height:78px;font-size:.79rem;line-height:1.6;color:rgba(255,255,255,.38);white-space:pre-wrap}
 .gl{display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--accent);padding:3px 0;margin-bottom:4px}
 .dots{display:flex;gap:3px}
 .d{width:4px;height:4px;border-radius:50%;background:var(--accent);animation:dp 1.2s infinite}
 .d:nth-child(2){animation-delay:.2s}.d:nth-child(3){animation-delay:.4s}
 @keyframes dp{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
+
+/* BUTTONS */
 .btn{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:4px;font-size:.7rem;font-weight:600;cursor:pointer;border:none;transition:all .14s;letter-spacing:.2px;font-family:'DM Sans',sans-serif;white-space:nowrap}
 .btn:disabled{opacity:.32;cursor:not-allowed;pointer-events:none}
 .bp{background:var(--accent);color:var(--navy)}.bp:hover{background:var(--al)}
@@ -101,6 +120,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .bai{background:linear-gradient(135deg,rgba(200,169,110,.15),rgba(200,169,110,.04));color:var(--accent);border:1px solid rgba(200,169,110,.25)}.bai:hover{background:rgba(200,169,110,.21)}
 .bbl{background:rgba(74,144,196,.11);color:var(--blue);border:1px solid rgba(74,144,196,.2)}.bbl:hover{background:rgba(74,144,196,.2)}
 .btn-lg{padding:8px 17px;font-size:.79rem}.btn-xl{padding:11px 24px;font-size:.84rem;border-radius:7px}
+
+/* COMMENTS */
 .cmw{margin-top:9px;padding-top:10px;border-top:1px solid var(--border)}
 .cmh{font-size:.61rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:7px}
 .cmi{display:flex;gap:7px;padding:7px 9px;margin-bottom:5px;background:rgba(0,0,0,.14);border-radius:5px;border-left:2px solid rgba(74,144,196,.3)}
@@ -112,14 +133,17 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .cinr{display:flex;gap:5px;margin-top:6px}
 .cin{flex:1;padding:5px 8px;background:rgba(0,0,0,.17);border:1px solid var(--border);border-radius:4px;color:var(--white);font-size:.73rem;font-family:'DM Sans',sans-serif;outline:none}
 .cin:focus{border-color:rgba(74,144,196,.38)}.cin::placeholder{color:var(--muted)}
+
+/* RFP SIDE PANEL */
 .rfpp{width:288px;flex-shrink:0;background:rgba(13,27,42,.4);border-left:1px solid var(--border);overflow-y:auto;padding:15px}
-.rfpp::-webkit-scrollbar{width:3px}.rfpp::-webkit-scrollbar-thumb{background:rgba(200,169,110,.13);border-radius:2px}
 .rfppt{font-size:.61rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:5px}
 .rfpe{background:rgba(0,0,0,.15);border:1px solid var(--border);border-radius:5px;padding:9px;font-size:.71rem;line-height:1.58;color:var(--muted);margin-bottom:9px}
 .lc{background:rgba(0,0,0,.15);border:1px solid rgba(74,144,196,.15);border-radius:5px;padding:7px 9px;margin-bottom:5px;cursor:pointer;transition:all .13s}
 .lc:hover{border-color:rgba(74,144,196,.35);background:rgba(74,144,196,.05)}
 .ll{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--blue);margin-bottom:2px}
 .lt{font-size:.71rem;color:var(--muted);line-height:1.42}
+
+/* UPLOAD */
 .upw{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
 .upi{width:100%;max-width:580px}
 .upz{border:2px dashed rgba(200,169,110,.26);border-radius:11px;padding:38px 26px;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
@@ -134,6 +158,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .rs-i{display:flex;align-items:center;gap:9px;padding:8px 11px;background:var(--card);border:1px solid var(--border);border-radius:6px;cursor:pointer;margin-bottom:5px;transition:all .14s}
 .rs-i:hover{border-color:var(--accent);background:var(--ad)}
 .rs-ic{font-size:1rem;flex-shrink:0}.rs-n{font-size:.76rem;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-m{font-size:.63rem;color:var(--muted);white-space:nowrap}
+
+/* PROC OVERLAY */
 .po{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:20px}
 .poc{background:var(--nl);border:1px solid var(--border);border-radius:12px;padding:26px;width:100%;max-width:460px;box-shadow:0 24px 64px rgba(0,0,0,.55)}
 .pot{font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:3px}
@@ -143,6 +169,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .psi{font-size:.9rem;width:19px;text-align:center;flex-shrink:0}
 .spin{animation:spin 1s linear infinite;display:inline-block}
 @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* OVERVIEW */
 .og{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:18px}
 .mc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:13px 15px}
 .mv{font-family:'DM Serif Display',serif;font-size:1.8rem;line-height:1}
@@ -154,6 +182,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .sp{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:.61rem;font-weight:600}
 .sp-g{background:rgba(76,175,122,.12);color:var(--green)}.sp-a{background:rgba(200,169,110,.12);color:var(--accent)}
 .sp-b{background:rgba(74,144,196,.12);color:var(--blue)}.sp-m{background:rgba(255,255,255,.05);color:var(--muted)}.sp-r{background:rgba(217,92,92,.12);color:#f09090}
+
+/* ORG SETTINGS */
 .oas{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px}
 .oat{font-size:.8rem;font-weight:600;margin-bottom:12px}
 .oar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
@@ -163,47 +193,88 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .oai:focus{border-color:var(--accent)}
 .oata{padding:7px 10px;background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:5px;color:var(--white);font-size:.78rem;font-family:'DM Sans',sans-serif;outline:none;width:100%;resize:vertical;min-height:68px;display:block;line-height:1.5}
 .oata:focus{border-color:var(--accent)}
+
+/* EXPORT */
 .eg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
 .ec{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:16px;cursor:pointer;transition:all .17s;text-align:center}
 .ec:hover{border-color:var(--accent);background:var(--ad);transform:translateY(-2px)}.ec.pri{border-color:rgba(200,169,110,.28)}
 .ec-ic{font-size:1.9rem;margin-bottom:7px}.ec-n{font-weight:600;font-size:.82rem;margin-bottom:3px}.ec-d{font-size:.69rem;color:var(--muted);line-height:1.45}
+
+/* TOAST */
 .toast{position:fixed;bottom:18px;right:18px;z-index:400;background:var(--nl);border:1px solid var(--border);border-radius:7px;padding:9px 13px;display:flex;align-items:flex-start;gap:7px;font-size:.76rem;box-shadow:0 8px 26px rgba(0,0,0,.45);animation:sU .2s ease;max-width:360px;line-height:1.4}
 @keyframes sU{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
 .ti{font-size:.92rem;flex-shrink:0;margin-top:1px}
 .hr{height:1px;background:var(--border);margin:14px 0}
 
-/* ── RFP REVIEW PANE ─────────────────────────────────────────────────────── */
-.review-wrap{display:flex;flex:1;overflow:hidden;min-height:0;background:var(--navy)}
-/* Source doc panel */
+/* AUTH SCREEN */
+.auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+.auth-card{background:var(--nl);border:1px solid var(--border);border-radius:14px;padding:32px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.auth-logo{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--accent);text-align:center;margin-bottom:4px}
+.auth-logo b{color:var(--white);font-weight:inherit}
+.auth-sub{font-size:.78rem;color:var(--muted);text-align:center;margin-bottom:24px}
+.auth-tabs{display:flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;margin-bottom:20px}
+.auth-tab{flex:1;padding:8px;text-align:center;font-size:.76rem;font-weight:600;cursor:pointer;transition:all .15s;color:var(--muted)}
+.auth-tab.act{background:var(--accent);color:var(--navy)}
+.auth-field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.auth-label{font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.auth-input{padding:9px 12px;background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:6px;color:var(--white);font-size:.82rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+.auth-input:focus{border-color:var(--accent)}
+.auth-input::placeholder{color:var(--muted)}
+.auth-err{font-size:.73rem;color:#f09090;padding:7px 10px;background:rgba(217,92,92,.1);border:1px solid rgba(217,92,92,.2);border-radius:5px;margin-bottom:10px}
+.auth-ok{font-size:.73rem;color:var(--green);padding:7px 10px;background:rgba(76,175,122,.1);border:1px solid rgba(76,175,122,.2);border-radius:5px;margin-bottom:10px}
+.auth-link{font-size:.72rem;color:var(--muted);text-align:center;margin-top:12px;cursor:pointer}
+.auth-link span{color:var(--accent)}.auth-link span:hover{text-decoration:underline}
+
+/* PROFILE DROPDOWN */
+.prof-btn{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:rgba(200,169,110,.1);border:1px solid rgba(200,169,110,.2);cursor:pointer;font-size:.72rem;color:var(--accent);position:relative}
+.prof-menu{position:absolute;top:calc(100% + 6px);right:0;background:var(--nl);border:1px solid var(--border);border-radius:8px;padding:6px;min-width:180px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:100}
+.prof-item{padding:7px 10px;border-radius:5px;font-size:.76rem;cursor:pointer;transition:background .13s}
+.prof-item:hover{background:var(--ad)}
+.prof-item.danger{color:#f09090}.prof-item.danger:hover{background:rgba(217,92,92,.1)}
+
+/* REVIEW PANE */
+.review-wrap{display:flex;flex:1;overflow:hidden;min-height:0}
 .src-panel{flex:1;display:flex;flex-direction:column;border-right:1px solid var(--border);min-width:0}
-.src-toolbar{display:flex;align-items:center;gap:8px;padding:9px 16px;background:rgba(13,27,42,.7);border-bottom:1px solid var(--border);flex-shrink:0}
+.src-toolbar{display:flex;align-items:center;gap:8px;padding:9px 16px;background:rgba(13,27,42,.7);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap}
 .src-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
-.src-body{flex:1;overflow-y:auto;padding:20px 24px;font-family:'DM Sans',sans-serif;font-size:.82rem;line-height:1.75;color:rgba(242,237,228,.75);white-space:pre-wrap;word-break:break-word}
+.src-body{flex:1;overflow-y:auto;padding:20px 24px;font-size:.82rem;line-height:1.8;color:rgba(242,237,228,.8)}
 .src-body::-webkit-scrollbar{width:4px}.src-body::-webkit-scrollbar-thumb{background:rgba(200,169,110,.13);border-radius:2px}
-.src-body mark{background:rgba(200,169,110,.28);color:var(--white);border-radius:2px;padding:1px 2px;cursor:pointer;transition:background .2s}
-.src-body mark.active{background:rgba(200,169,110,.65);color:var(--navy);font-weight:600;box-shadow:0 0 0 2px var(--accent)}
-.src-body mark.done{background:rgba(76,175,122,.3);color:var(--white)}
-/* Req review panel */
-.req-panel{width:420px;flex-shrink:0;display:flex;flex-direction:column;background:rgba(13,27,42,.5)}
+.src-body mark{border-radius:2px;padding:1px 3px;cursor:pointer;transition:all .2s}
+.src-body mark.shall{background:rgba(217,92,92,.25);color:#ffc0c0}
+.src-body mark.must{background:rgba(217,92,92,.25);color:#ffc0c0}
+.src-body mark.will{background:rgba(74,144,196,.25);color:#c0dcff}
+.src-body mark.should{background:rgba(200,169,110,.25);color:#e8d5a3}
+.src-body mark.active{outline:2px solid var(--accent);background:rgba(200,169,110,.5);color:var(--navy);font-weight:600}
+.src-body mark.done{opacity:.5}
+.req-panel{width:400px;flex-shrink:0;display:flex;flex-direction:column;background:rgba(13,27,42,.5)}
 .req-toolbar{display:flex;align-items:center;gap:8px;padding:9px 16px;background:rgba(13,27,42,.7);border-bottom:1px solid var(--border);flex-shrink:0}
-.req-nav{display:flex;align-items:center;gap:6px;margin-left:auto}
-.req-list{flex:1;overflow-y:auto;padding:12px}
+.req-list{flex:1;overflow-y:auto;padding:10px}
 .req-list::-webkit-scrollbar{width:3px}.req-list::-webkit-scrollbar-thumb{background:rgba(200,169,110,.13);border-radius:2px}
-.rrev{border:1px solid var(--border);border-radius:7px;margin-bottom:8px;overflow:hidden;cursor:pointer;transition:all .15s;background:var(--card)}
+.rrev{border:1px solid var(--border);border-radius:7px;margin-bottom:7px;overflow:hidden;cursor:pointer;transition:all .15s;background:var(--card)}
 .rrev:hover{border-color:rgba(200,169,110,.3)}.rrev.active{border-color:var(--accent);background:rgba(200,169,110,.06)}
-.rrev.reviewed{border-color:rgba(76,175,122,.28);background:rgba(76,175,122,.04)}
-.rrev-hdr{display:flex;align-items:flex-start;gap:7px;padding:9px 11px}
-.rrev-body{padding:0 11px 9px}
+.rrev.reviewed{border-color:rgba(76,175,122,.28)}
+.rrev-hdr{display:flex;align-items:flex-start;gap:7px;padding:8px 10px}
+.rrev-body{padding:0 10px 9px}
 .rrev-text{font-size:.76rem;line-height:1.5;color:var(--muted)}
 .rrev-text em{color:var(--accent);font-style:normal;font-weight:600}
-.rrev-actions{display:flex;gap:5px;margin-top:6px}
-/* Progress bar in review toolbar */
+.rrev-actions{display:flex;gap:5px;margin-top:6px;align-items:center}
 .rev-prog{flex:1;display:flex;align-items:center;gap:8px}
 .rev-prog-t{flex:1;height:4px;background:var(--nm);border-radius:2px;overflow:hidden}
 .rev-prog-f{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:2px;transition:width .4s}
-/* Proceed banner */
-.proceed-banner{padding:11px 16px;background:rgba(76,175,122,.1);border-top:1px solid rgba(76,175,122,.25);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.proceed-banner{padding:11px 16px;background:rgba(76,175,122,.08);border-top:1px solid rgba(76,175,122,.2);display:flex;align-items:center;gap:10px;flex-shrink:0}
 
+/* DOC CONTEXT PANEL (slide-in) */
+.doc-overlay{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.5);backdrop-filter:blur(3px)}
+.doc-panel{position:fixed;right:0;top:0;bottom:0;width:55%;max-width:800px;background:var(--nl);border-left:1px solid var(--border);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.4);z-index:151;animation:slideIn .22s ease}
+@keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+.doc-panel-toolbar{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.doc-panel-body{flex:1;overflow-y:auto;padding:20px 24px;font-size:.82rem;line-height:1.8;color:rgba(242,237,228,.8)}
+.doc-panel-body::-webkit-scrollbar{width:4px}.doc-panel-body::-webkit-scrollbar-thumb{background:rgba(200,169,110,.15);border-radius:2px}
+.doc-panel-body mark{border-radius:2px;padding:1px 3px}
+.doc-panel-body mark.shall,.doc-panel-body mark.must{background:rgba(217,92,92,.25);color:#ffc0c0}
+.doc-panel-body mark.will{background:rgba(74,144,196,.25);color:#c0dcff}
+.doc-panel-body mark.should{background:rgba(200,169,110,.25);color:#e8d5a3}
+.doc-panel-body mark.active{outline:2px solid var(--accent);background:rgba(200,169,110,.5);color:var(--navy);font-weight:600}
 </style>
 </head>
 <body>
@@ -211,40 +282,42 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 <script type="text/babel">
 const { useState, useRef, useEffect, useCallback, useReducer, useMemo } = React;
 
+/* ── SUPABASE ─────────────────────────────────────────────────────────────── */
+const SUPA_URL = 'https://vqoghjtwmnekxivwyvbg.supabase.co';
+const SUPA_KEY = 'sb_publishable_TnAfaibMn2aOUDu2BVwAcw_8r4Ni3xp';
+const supabase = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+
+/* ── CONSTANTS ────────────────────────────────────────────────────────────── */
 const BOILERPLATE = [
-  { label:'Day-1 Readiness',     text:"All proposed personnel hold current background investigations and active credentials, enabling uninterrupted performance from the first day of the contract period with no administrative delay or ramp-up time required." },
-  { label:'Quality Framework',   text:"A dedicated Quality Manager enforces a formal Draft/Final review cycle on every deliverable, applying policies consistent with ISO 9001 principles to ensure all outputs meet stated accuracy, timeliness, and compliance standards before Government submission." },
-  { label:'Agile Delivery',      text:"Development and support activities follow a monthly Sprint cadence incorporating Backlog Refinement, Sprint Planning, Sprint Review, and Retrospective events, enabling rapid delivery of functional increments and early defect detection before production release." },
-  { label:'Help Desk Triage',    text:"All incoming support requests are captured in a centralised ticket tracking system, triaged by type and severity, assigned to the appropriate tier resource within defined SLA windows, and communicated back to the originating user with a unique ticket reference throughout resolution." },
+  { label:'Day-1 Readiness',     text:'All proposed personnel hold current background investigations and active credentials, enabling uninterrupted performance from the first day of the contract period with no administrative delay or ramp-up time required.' },
+  { label:'Quality Framework',   text:'A dedicated Quality Manager enforces a formal Draft/Final review cycle on every deliverable, applying policies consistent with ISO 9001 principles to ensure all outputs meet stated accuracy, timeliness, and compliance standards before Government submission.' },
+  { label:'Agile Delivery',      text:'Development and support activities follow a monthly Sprint cadence incorporating Backlog Refinement, Sprint Planning, Sprint Review, and Retrospective events, enabling rapid delivery of functional increments and early defect detection before production release.' },
+  { label:'Help Desk Triage',    text:'All incoming support requests are captured in a centralised ticket tracking system, triaged by type and severity, assigned to the appropriate tier resource within defined SLA windows, and communicated back to the originating user with a unique ticket reference throughout resolution.' },
   { label:'Staffing Flexibility',text:"Our matrixed management model maintains primary and secondary role assignments across all support functions, ensuring no single point of failure and enabling rapid surge response through internal cross-training without disrupting baseline service delivery." },
   { label:'Past Performance',    text:"Directly relevant past performance on contracts of comparable scope, complexity, and dollar value demonstrates our team's consistent ability to deliver on schedule and above quality standards, with CPARS ratings reflecting Exceptional performance in Quality, Schedule, and Management." },
-  { label:'Risk Mitigation',     text:"A continuously maintained risk register identifies, quantifies, and tracks mitigation strategies for all known programme risks, with the Programme Manager briefing status monthly and escalating high-impact items to Government leadership before they affect performance." },
-  { label:'Section 508',         text:"All deliverables and digital products are planned for accessibility compliance from initial design, with DHS-certified Trusted Testers available on staff to conduct formal Section 508 testing and remediation before any content is released to Government users." },
+  { label:'Risk Mitigation',     text:'A continuously maintained risk register identifies, quantifies, and tracks mitigation strategies for all known programme risks, with the Programme Manager briefing status monthly and escalating high-impact items to Government leadership before they affect performance.' },
+  { label:'Section 508',         text:'All deliverables and digital products are planned for accessibility compliance from initial design, with DHS-certified Trusted Testers available on staff to conduct formal Section 508 testing and remediation before any content is released to Government users.' },
 ];
 
-const DEMO_TEXT = `
-5.1 Program Management and Reporting
+const DEMO_TEXT = `5.1 Program Management and Reporting
 The Contractor shall provide comprehensive program management services. The Contractor must submit a Project Management Plan within 30 days of contract award. The Contractor shall provide monthly Program Management Reviews to the COR. The Contractor will update the PMP whenever significant scope changes occur. The Contractor must maintain an Integrated Master Schedule that tracks all deliverables and milestones. The Contractor shall submit weekly status reports detailing task completion, risks, and upcoming activities.
 
 5.2 Training Infrastructure
-The Contractor shall maintain continuous availability of all training applications and infrastructure. The Contractor must respond to all Tier 1 support requests within 4 hours of submission. The Contractor shall document all support processes in Standard Operating Procedures. The Contractor will provide weekly and monthly performance reports detailing ticket volume and resolution times. The Contractor must achieve a minimum of 99.5 percent system uptime across all supported applications.
+The Contractor shall maintain continuous availability of all training applications and infrastructure. The Contractor must respond to all Tier 1 support requests within 4 hours of submission. The Contractor shall document all support processes in Standard Operating Procedures. The Contractor will provide weekly and monthly performance reports. The Contractor must achieve a minimum of 99.5 percent system uptime across all supported applications.
 
 5.2.4 Application Development
-The Contractor shall perform development and modification of training applications using Agile methodologies. The Contractor must comply with all VA security policies and FISMA standards throughout the development lifecycle. The Contractor will deliver functional updates within 1-month Sprint cycles. The Contractor shall maintain Section 508 compliance across all digital deliverables.
-
-5.2.5 Alternative Technical Solutions
-The Contractor shall research and prototype alternative technical solutions to evolve the training infrastructure. The Contractor must document all evaluations in White Papers with cost-benefit analysis and risk assessment. The Contractor will present recommendations to Government leadership for review and approval before implementation.
+The Contractor shall perform development and modification of training applications using Agile methodologies. The Contractor must comply with all VA security policies and FISMA standards. The Contractor will deliver functional updates within 1-month Sprint cycles. The Contractor shall maintain Section 508 compliance across all digital deliverables.
 
 5.3 Training Support and Delivery
-The Contractor shall provide all services necessary to support instructor-led web-based training events. The Contractor must assign qualified Course Advocates to every scheduled training session. The Contractor will maintain a rolling 90-day schedule of training events and provide advance notice of resource requirements.
+The Contractor shall provide all services necessary to support instructor-led web-based training events. The Contractor must assign qualified Course Advocates to every scheduled training session. The Contractor will maintain a rolling 90-day schedule of training events.
 
 5.3.2 Learning Management System Support
-The Contractor shall administer the VA Talent Management System for all Service Lines. The Contractor must create and maintain all training items, curricula, and assignment profiles in accordance with VBA standards. The Contractor will provide Help Desk support to Training Managers across all regional offices. The Contractor shall resolve all LMS support tickets within 24 hours of submission.
+The Contractor shall administer the VA Talent Management System for all Service Lines. The Contractor must create and maintain all training items and curricula. The Contractor will provide Help Desk support to Training Managers across all regional offices. The Contractor shall resolve all LMS support tickets within 24 hours of submission.
 
 7.2 Quality Assurance
-The Contractor shall maintain a Quality Management System consistent with ISO 9001 principles. The Contractor must perform formal QA reviews on all deliverables prior to Government submission. The Contractor will track and report quality metrics including on-time delivery rates and customer satisfaction scores. The Contractor shall achieve a minimum CSAT score of 4.0 out of 5.0 across all support functions.
-`;
+The Contractor shall maintain a Quality Management System consistent with ISO 9001 principles. The Contractor must perform formal QA reviews on all deliverables prior to Government submission. The Contractor will track and report quality metrics. The Contractor shall achieve a minimum CSAT score of 4.0 out of 5.0.`;
 
+/* ── HELPERS ──────────────────────────────────────────────────────────────── */
 function extractRequirements(text) {
   const reqs = []; let id = 0;
   const sentences = text.match(/[^.!?\n]+[.!?\n]+/g) || [];
@@ -271,15 +344,15 @@ function groupRequirements(reqs) {
     groups[k].push(r);
   });
   return Object.entries(groups).map(([k,reqs],i) => ({
-    id:`s${i}`, title: isNaN(k[0])?k:`PWS ${k}`, ref: isNaN(k[0])?k:`Section ${k}`,
+    id:`s${i}`, title:isNaN(k[0])?k:`PWS ${k}`, ref:isNaN(k[0])?k:`Section ${k}`,
     desc:`${reqs.length} requirement${reqs.length!==1?'s':''} extracted`, requirements:reqs,
   }));
 }
 
 async function readFileText(file) {
   try {
-    const ab = await file.arrayBuffer();
-    const u8 = new Uint8Array(ab);
+    const ab  = await file.arrayBuffer();
+    const u8  = new Uint8Array(ab);
     const CHUNK = 8192; let b64 = '';
     for (let i = 0; i < u8.length; i += CHUNK)
       b64 += String.fromCharCode(...u8.subarray(i, Math.min(i+CHUNK, u8.length)));
@@ -298,9 +371,28 @@ async function readFileText(file) {
   });
 }
 
+/* Build highlighted HTML from raw text + requirements */
+function buildHighlightedHtml(sourceHtml, allReqs, activeIdx, reviewed) {
+  if (!sourceHtml) return '<span style="color:var(--muted)">No source document available.</span>';
+  let out = sourceHtml;
+  allReqs.forEach((req, idx) => {
+    const needle = req.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const pos = out.indexOf(needle);
+    if (pos === -1) return;
+    let cls = req.type;
+    if (idx === activeIdx) cls += ' active';
+    else if (reviewed && reviewed.has(idx)) cls += ' done';
+    out = out.slice(0, pos)
+      + '<mark data-idx="' + idx + '" class="' + cls + '">' + needle + '</mark>'
+      + out.slice(pos + needle.length);
+  });
+  return out;
+}
+
 function loadSessions() { try { return JSON.parse(localStorage.getItem('pf_sessions')||'[]'); } catch { return []; } }
 function saveSessions(l) { try { localStorage.setItem('pf_sessions', JSON.stringify(l)); } catch {} }
 
+/* ── TYPEWRITER ───────────────────────────────────────────────────────────── */
 function useTypewriter(target, spd=13) {
   const [disp, setDisp] = useState('');
   const [done, setDone] = useState(false);
@@ -316,6 +408,7 @@ function useTypewriter(target, spd=13) {
   return [disp, done];
 }
 
+/* ── SECTIONS REDUCER ─────────────────────────────────────────────────────── */
 function sectionsReducer(state, action) {
   if (action.type === 'SET') return action.sections;
   if (action.type === 'UPDATE_REQ') return state.map(s =>
@@ -325,7 +418,82 @@ function sectionsReducer(state, action) {
   return state;
 }
 
-function ReqCard({ req, sectionId, dispatch, onShowCtx, ctxOpen }) {
+/* ── DOC CONTEXT PANEL ────────────────────────────────────────────────────── */
+function DocContextPanel({ docHtml, allReqs, focusReq, onClose }) {
+  const bodyRef = useRef(null);
+
+  const highlighted = useMemo(() => {
+    if (!docHtml) return '<p style="color:var(--muted)">No source document loaded. Upload a .docx file to enable this feature.</p>';
+    let out = docHtml;
+    allReqs.forEach((req, idx) => {
+      const needle = req.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const pos = out.indexOf(needle);
+      if (pos === -1) return;
+      const isFocus = focusReq && req.id === focusReq.id;
+      const cls = req.type + (isFocus ? ' active' : '');
+      out = out.slice(0, pos)
+        + '<mark data-id="' + req.id + '" class="' + cls + '">' + needle + '</mark>'
+        + out.slice(pos + needle.length);
+    });
+    return out;
+  }, [docHtml, allReqs, focusReq]);
+
+  useEffect(() => {
+    if (!bodyRef.current || !focusReq) return;
+    const mark = bodyRef.current.querySelector('mark[data-id="' + focusReq.id + '"]');
+    if (mark) mark.scrollIntoView({ behavior:'smooth', block:'center' });
+  }, [highlighted, focusReq]);
+
+  const exportAnnotated = () => {
+    const legend = `
+      <div style="font-family:Arial,sans-serif;padding:12px 20px;background:#1a2d42;border-bottom:2px solid #c8a96e;margin-bottom:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <strong style="color:#c8a96e;font-size:14px">ProposalForge — Annotated RFP</strong>
+        <span style="font-size:12px;color:#ccc">SHALL/MUST <span style="background:rgba(217,92,92,.35);padding:1px 6px;border-radius:3px">highlighted red</span></span>
+        <span style="font-size:12px;color:#ccc">WILL <span style="background:rgba(74,144,196,.35);padding:1px 6px;border-radius:3px">blue</span></span>
+        <span style="font-size:12px;color:#ccc">SHOULD <span style="background:rgba(200,169,110,.35);padding:1px 6px;border-radius:3px">gold</span></span>
+      </div>`;
+    const fullHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Annotated RFP</title>
+      <style>
+        body{font-family:Arial,sans-serif;background:#0d1b2a;color:#f2ede4;margin:0;padding:0}
+        .doc{max-width:860px;margin:0 auto;padding:20px 32px;line-height:1.8;font-size:14px}
+        h1{font-size:1.3em;color:#f2ede4;border-bottom:1px solid #c8a96e;padding-bottom:.3em;margin:1.2em 0 .4em}
+        h2{font-size:1.1em;color:#e8d5a3;margin:1em 0 .3em}
+        h3{font-size:1em;color:#c8a96e;margin:.8em 0 .25em}
+        p{margin:.4em 0}
+        mark{border-radius:3px;padding:1px 4px}
+        mark.shall,mark.must{background:rgba(217,92,92,.35);color:#ffc0c0}
+        mark.will{background:rgba(74,144,196,.35);color:#c0dcff}
+        mark.should{background:rgba(200,169,110,.35);color:#e8d5a3}
+      </style></head><body>${legend}<div class="doc">${highlighted}</div></body></html>`;
+    const url = URL.createObjectURL(new Blob([fullHtml], {type:'text/html'}));
+    const a   = document.createElement('a'); a.href=url; a.download='annotated_rfp.html'; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <>
+      <div className="doc-overlay" onClick={onClose}/>
+      <div className="doc-panel">
+        <div className="doc-panel-toolbar">
+          <span style={{fontSize:'.72rem',fontWeight:700,textTransform:'uppercase',letterSpacing:'.5px',color:'var(--accent)'}}>📄 Source Document</span>
+          {focusReq && (
+            <span className={`rtag ${focusReq.type}`} style={{fontSize:'.58rem'}}>{focusReq.type} · {focusReq.pws}</span>
+          )}
+          <div style={{marginLeft:'auto',display:'flex',gap:'6px'}}>
+            <button className="btn bbl" style={{fontSize:'.67rem'}} onClick={exportAnnotated}>⬇ Download Annotated</button>
+            <button className="btn bg" style={{fontSize:'.67rem'}} onClick={onClose}>✕ Close</button>
+          </div>
+        </div>
+        <div ref={bodyRef} className="doc-panel-body"
+          dangerouslySetInnerHTML={{__html: highlighted || '<p style="color:var(--muted)">Loading…</p>'}}
+        />
+      </div>
+    </>
+  );
+}
+
+/* ── REQ CARD ─────────────────────────────────────────────────────────────── */
+function ReqCard({ req, sectionId, dispatch, onShowCtx, ctxOpen, onViewInDoc }) {
   const [genTarget, setGenTarget] = useState('');
   const [generating, setGenerating] = useState(false);
   const [showCmt, setShowCmt] = useState(false);
@@ -355,10 +523,7 @@ function ReqCard({ req, sectionId, dispatch, onShowCtx, ctxOpen }) {
       if (d.text) setGenTarget(d.text); else throw new Error('Empty response');
     } catch(e) {
       setGenerating(false);
-      const msg = e.message.includes('Failed to fetch')
-        ? '\u26a0 Cannot reach the API.\nOn Vercel: verify ANTHROPIC_API_KEY is set in Environment Variables and redeploy.\nLocally: ensure node server.js is running on port 3000.'
-        : `\u26a0 ${e.message}`;
-      upd({ aiContent:msg, status:'empty' });
+      upd({ aiContent:'\u26a0 ' + (e.message.includes('Failed to fetch') ? 'Cannot reach the API. Check Vercel env vars.' : e.message), status:'empty' });
     }
   };
 
@@ -369,11 +534,11 @@ function ReqCard({ req, sectionId, dispatch, onShowCtx, ctxOpen }) {
     upd({ comments:[...req.comments, c] }); setNewCmt('');
   };
 
-  const openCmts = req.comments.filter(c=>!c.resolved).length;
-  const content  = req.aiContent||'';
-  const wc       = content.split(/\s+/).filter(Boolean).length;
+  const content    = req.aiContent||'';
+  const wc         = content.split(/\s+/).filter(Boolean).length;
   const hasContent = content.trim().length>0 && !content.startsWith('\u26a0');
   const isApproved = req.status==='approved';
+  const openCmts   = req.comments.filter(c=>!c.resolved).length;
 
   return (
     <div className={`rc ${req.flagged?'flagged':''} ${isApproved?'approved':''}`}>
@@ -387,6 +552,7 @@ function ReqCard({ req, sectionId, dispatch, onShowCtx, ctxOpen }) {
           {openCmts>0&&<span className="sp sp-r" style={{fontSize:'.58rem'}}>💬{openCmts}</span>}
           {isApproved&&<span style={{fontSize:'.82rem'}}>✅</span>}
           {req.flagged&&<span style={{fontSize:'.82rem'}}>🚩</span>}
+          <button className="btn bbl" style={{padding:'2px 6px',fontSize:'.58rem'}} title="View in document" onClick={()=>onViewInDoc(req)}>📄</button>
           <button className="btn bg" style={{padding:'2px 5px',fontSize:'.58rem'}} onClick={onShowCtx}>{ctxOpen?'✕':'📋'}</button>
         </div>
       </div>
@@ -414,6 +580,7 @@ function ReqCard({ req, sectionId, dispatch, onShowCtx, ctxOpen }) {
           {hasContent&&!generating&&!isApproved&&<button className="btn bgr" onClick={()=>upd({status:'approved'})}>✓ Approve</button>}
           {isApproved&&<button className="btn bg" onClick={()=>upd({status:'user-edited'})}>↩ Reopen</button>}
           <button className={`btn ${req.flagged?'bd':'bg'}`} onClick={()=>upd({flagged:!req.flagged})}>{req.flagged?'🚩 Flagged':'Flag'}</button>
+          <button className="btn bg" style={{fontSize:'.67rem'}} onClick={()=>onViewInDoc(req)}>📄 View in Doc</button>
           <button className="btn bbl" style={{marginLeft:'auto'}} onClick={()=>setShowCmt(!showCmt)}>
             💬{req.comments.length>0?` (${req.comments.length})`:''}
           </button>
@@ -442,7 +609,8 @@ function ReqCard({ req, sectionId, dispatch, onShowCtx, ctxOpen }) {
   );
 }
 
-function SectionView({ section, dispatch, onBatchGenerate, batchRunning }) {
+/* ── SECTION VIEW ─────────────────────────────────────────────────────────── */
+function SectionView({ section, dispatch, onBatchGenerate, batchRunning, onViewInDoc }) {
   const [ctxId, setCtxId] = useState(null);
   const ctxReq = section.requirements.find(r=>r.id===ctxId);
   const emptyN = section.requirements.filter(r=>!r.aiContent?.trim()||r.aiContent.startsWith('\u26a0')).length;
@@ -458,7 +626,8 @@ function SectionView({ section, dispatch, onBatchGenerate, batchRunning }) {
         </div>}
         {section.requirements.map(req=>(
           <ReqCard key={req.id} req={req} sectionId={section.id} dispatch={dispatch}
-            onShowCtx={()=>setCtxId(ctxId===req.id?null:req.id)} ctxOpen={ctxId===req.id}/>
+            onShowCtx={()=>setCtxId(ctxId===req.id?null:req.id)} ctxOpen={ctxId===req.id}
+            onViewInDoc={onViewInDoc}/>
         ))}
       </div>
       {ctxReq&&(
@@ -482,32 +651,26 @@ function SectionView({ section, dispatch, onBatchGenerate, batchRunning }) {
   );
 }
 
-
-/* ── RFP REVIEW PANE COMPONENT ───────────────────────────────────────────── */
+/* ── RFP REVIEW PANE ──────────────────────────────────────────────────────── */
 function RFPReviewPane({ rawText, sections, fileRef, onProceed, onBack }) {
   const allReqs = sections.flatMap(s => s.requirements);
   const [activeIdx, setActiveIdx]   = useState(0);
   const [reviewed, setReviewed]     = useState(() => new Set());
   const [docHtml, setDocHtml]       = useState('');
   const [docLoading, setDocLoading] = useState(false);
-  const [docType, setDocType]       = useState('text');
   const srcRef  = useRef(null);
   const reqRefs = useRef({});
 
-  const activeReq      = allReqs[activeIdx] || null;
-  const reviewedCount  = reviewed.size;
-  const allReviewed    = reviewedCount === allReqs.length;
-  const pct            = Math.round((reviewedCount / Math.max(allReqs.length, 1)) * 100);
+  const reviewedCount = reviewed.size;
+  const allReviewed   = reviewedCount === allReqs.length;
+  const pct           = Math.round((reviewedCount / Math.max(allReqs.length, 1)) * 100);
 
-  // Load rendered doc HTML on mount
+  // Load rendered doc
   useEffect(() => {
     if (!fileRef || !fileRef.current) {
-      // No file ref (demo mode) — build from rawText
       if (rawText) {
-        const escaped = rawText
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        setDocHtml('<pre style="white-space:pre-wrap;word-break:break-word;line-height:1.8;font-family:inherit;font-size:.82rem">' + escaped + '</pre>');
-        setDocType('text');
+        const esc = rawText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        setDocHtml('<pre style="white-space:pre-wrap;word-break:break-word;line-height:1.8;font-family:inherit">' + esc + '</pre>');
       }
       return;
     }
@@ -515,111 +678,106 @@ function RFPReviewPane({ rawText, sections, fileRef, onProceed, onBack }) {
     setDocLoading(true);
     const reader = new FileReader();
     reader.onload = async e => {
-      const b64arr = new Uint8Array(e.target.result);
-      const CHUNK  = 8192; let b64 = '';
-      for (let i = 0; i < b64arr.length; i += CHUNK)
-        b64 += String.fromCharCode(...b64arr.subarray(i, Math.min(i + CHUNK, b64arr.length)));
+      const u8 = new Uint8Array(e.target.result);
+      const CHUNK = 8192; let b64 = '';
+      for (let i = 0; i < u8.length; i += CHUNK)
+        b64 += String.fromCharCode(...u8.subarray(i, Math.min(i+CHUNK, u8.length)));
       b64 = btoa(b64);
       try {
         const r = await fetch('/api/render-doc', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ filename: file.name, data: b64, mime: file.type }),
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ filename:file.name, data:b64, mime:file.type }),
         });
-        if (r.ok) {
-          const d = await r.json();
-          setDocHtml(d.html || '');
-          setDocType(d.type || 'text');
-        } else {
-          setDocHtml('<p style="color:#f09090">Could not render document.</p>');
-        }
+        if (r.ok) { const d = await r.json(); setDocHtml(d.html||''); }
+        else { setDocHtml('<p style="color:#f09090">Could not render document.</p>'); }
       } catch {
-        setDocHtml('<p style="color:#f09090">Server unreachable — showing plain text below.</p><pre style="white-space:pre-wrap;line-height:1.7;font-size:.8rem">' + rawText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</pre>');
-      } finally {
-        setDocLoading(false);
-      }
+        const esc = rawText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        setDocHtml('<pre style="white-space:pre-wrap;line-height:1.8">' + esc + '</pre>');
+      } finally { setDocLoading(false); }
     };
     reader.readAsArrayBuffer(file);
   }, []);
 
-  // After doc loads, highlight requirement sentences
-  const highlightedHtml = useMemo(() => {
-    if (!docHtml) return docHtml;
-    let out = docHtml;
-    allReqs.forEach((req, idx) => {
-      const needle = req.text
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const pos = out.indexOf(needle);
-      if (pos === -1) return;
-      const cls = idx === activeIdx ? 'active' : (reviewed.has(idx) ? 'done' : '');
-      out = out.slice(0, pos)
-        + '<mark data-idx="' + idx + '" class="' + cls + '">'
-        + needle + '</mark>'
-        + out.slice(pos + needle.length);
-    });
-    return out;
-  }, [docHtml, activeIdx, reviewed]);
+  const highlighted = useMemo(
+    () => buildHighlightedHtml(docHtml, allReqs, activeIdx, reviewed),
+    [docHtml, activeIdx, reviewed]
+  );
 
-  // Scroll source to active mark
   useEffect(() => {
     if (!srcRef.current) return;
     srcRef.current.querySelectorAll('mark').forEach(m => {
       const i = parseInt(m.getAttribute('data-idx'));
-      m.className = i === activeIdx ? 'active' : (reviewed.has(i) ? 'done' : '');
+      let cls = allReqs[i]?.type || '';
+      if (i === activeIdx) cls += ' active';
+      else if (reviewed.has(i)) cls += ' done';
+      m.className = cls.trim();
     });
-    const activeMark = srcRef.current.querySelector('mark[data-idx="' + activeIdx + '"]');
-    if (activeMark) activeMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [activeIdx, highlightedHtml]);
+    const active = srcRef.current.querySelector('mark[data-idx="' + activeIdx + '"]');
+    if (active) active.scrollIntoView({ behavior:'smooth', block:'center' });
+  }, [activeIdx, highlighted]);
 
-  // Scroll req card into view
   useEffect(() => {
     const el = reqRefs.current[activeIdx];
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'nearest' });
   }, [activeIdx]);
 
   const markReviewed = idx => setReviewed(prev => new Set([...prev, idx]));
+  const goNext = () => { markReviewed(activeIdx); if (activeIdx < allReqs.length-1) setActiveIdx(activeIdx+1); };
+  const goPrev = () => { if (activeIdx > 0) setActiveIdx(activeIdx-1); };
 
-  const goNext = () => {
-    markReviewed(activeIdx);
-    if (activeIdx < allReqs.length - 1) setActiveIdx(activeIdx + 1);
-  };
-  const goPrev = () => { if (activeIdx > 0) setActiveIdx(activeIdx - 1); };
-
-  const handleSrcClick = e => {
-    const mark = e.target.closest('mark');
-    if (!mark) return;
-    const idx = parseInt(mark.getAttribute('data-idx'));
-    if (!isNaN(idx)) setActiveIdx(idx);
+  const exportAnnotated = () => {
+    const fullHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Annotated RFP</title>
+      <style>
+        body{font-family:Arial,sans-serif;background:#0d1b2a;color:#f2ede4;margin:0;padding:0}
+        .legend{padding:10px 24px;background:#1a2d42;border-bottom:2px solid #c8a96e;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px}
+        .doc{max-width:860px;margin:0 auto;padding:20px 32px;line-height:1.85;font-size:14px}
+        h1{font-size:1.3em;color:#f2ede4;border-bottom:1px solid #c8a96e;padding-bottom:.3em;margin:1.2em 0 .4em}
+        h2{font-size:1.1em;color:#e8d5a3;margin:1em 0 .3em}
+        p{margin:.5em 0}
+        mark{border-radius:3px;padding:1px 4px}
+        mark.shall,mark.must{background:rgba(217,92,92,.35);color:#ffc0c0}
+        mark.will{background:rgba(74,144,196,.35);color:#c0dcff}
+        mark.should{background:rgba(200,169,110,.35);color:#e8d5a3}
+      </style></head><body>
+      <div class="legend">
+        <strong style="color:#c8a96e">ProposalForge — Annotated RFP</strong>
+        <span>SHALL/MUST <mark class="shall" style="font-size:11px">highlighted</mark></span>
+        <span>WILL <mark class="will" style="font-size:11px">highlighted</mark></span>
+        <span>SHOULD <mark class="should" style="font-size:11px">highlighted</mark></span>
+      </div>
+      <div class="doc">${highlighted}</div></body></html>`;
+    const url = URL.createObjectURL(new Blob([fullHtml], {type:'text/html'}));
+    const a   = document.createElement('a'); a.href=url; a.download='annotated_rfp.html'; a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <div className="review-wrap">
-
-      {/* LEFT — Original document rendered */}
       <div className="src-panel">
         <div className="src-toolbar">
           <span className="src-title">📄 Original Document</span>
-          <span style={{fontSize:'.68rem',color:'var(--muted)',marginLeft:'6px'}}>
-            {docType === 'docx' ? 'Word document' : docType === 'pdf' ? 'PDF' : 'Plain text'}
-            {' · '}{allReqs.length} requirements highlighted
-          </span>
-          <span style={{fontSize:'.66rem',color:'var(--muted)',marginLeft:'auto',marginRight:'8px'}}>
-            <span style={{background:'rgba(200,169,110,.28)',borderRadius:'2px',padding:'1px 5px',color:'var(--white)',fontSize:'.6rem'}}>gold</span> = requirement
-            <span style={{background:'rgba(76,175,122,.3)',borderRadius:'2px',padding:'1px 5px',color:'var(--white)',fontSize:'.6rem',marginLeft:'5px'}}>green</span> = reviewed
-          </span>
-          <button className="btn bg" style={{fontSize:'.67rem',flexShrink:0}} onClick={onBack}>↩ New RFP</button>
+          <div style={{display:'flex',gap:'5px',flexWrap:'wrap',marginLeft:'8px'}}>
+            <span style={{fontSize:'.62rem',padding:'1px 6px',borderRadius:'3px',background:'rgba(217,92,92,.2)',color:'#ffc0c0'}}>SHALL/MUST</span>
+            <span style={{fontSize:'.62rem',padding:'1px 6px',borderRadius:'3px',background:'rgba(74,144,196,.2)',color:'#c0dcff'}}>WILL</span>
+            <span style={{fontSize:'.62rem',padding:'1px 6px',borderRadius:'3px',background:'rgba(200,169,110,.2)',color:'#e8d5a3'}}>SHOULD</span>
+          </div>
+          <button className="btn bbl" style={{marginLeft:'auto',fontSize:'.67rem'}} onClick={exportAnnotated}>⬇ Download Annotated</button>
+          <button className="btn bg" style={{fontSize:'.67rem'}} onClick={onBack}>↩ New RFP</button>
         </div>
-        <div ref={srcRef} className="src-body" onClick={handleSrcClick}>
+        <div ref={srcRef} className="src-body" onClick={e=>{
+          const mark = e.target.closest('mark');
+          if (mark) { const i=parseInt(mark.getAttribute('data-idx')); if(!isNaN(i)) setActiveIdx(i); }
+        }}>
           {docLoading
-            ? <div style={{padding:'32px',textAlign:'center',color:'var(--muted)'}}>
-                <div className="spin" style={{fontSize:'1.4rem',display:'block',marginBottom:'8px'}}>⟳</div>
+            ? <div style={{padding:'40px',textAlign:'center',color:'var(--muted)'}}>
+                <span className="spin" style={{fontSize:'1.5rem',display:'block',marginBottom:'10px'}}>⟳</span>
                 Rendering document…
               </div>
-            : <div dangerouslySetInnerHTML={{ __html: highlightedHtml || '<span style="color:var(--muted)">Loading…</span>' }}/>
+            : <div dangerouslySetInnerHTML={{__html: highlighted}}/>
           }
         </div>
       </div>
 
-      {/* RIGHT — Requirements list */}
       <div className="req-panel">
         <div className="req-toolbar">
           <div className="rev-prog">
@@ -628,65 +786,148 @@ function RFPReviewPane({ rawText, sections, fileRef, onProceed, onBack }) {
             <span style={{fontSize:'.67rem',color:'var(--accent)',whiteSpace:'nowrap'}}>{pct}% reviewed</span>
           </div>
         </div>
-
         <div className="req-list">
           {allReqs.map((req, idx) => (
-            <div key={req.id}
-              ref={el => reqRefs.current[idx] = el}
-              className={`rrev ${idx === activeIdx ? 'active' : ''} ${reviewed.has(idx) ? 'reviewed' : ''}`}
-              onClick={() => setActiveIdx(idx)}>
+            <div key={req.id} ref={el=>reqRefs.current[idx]=el}
+              className={`rrev ${idx===activeIdx?'active':''} ${reviewed.has(idx)?'reviewed':''}`}
+              onClick={()=>setActiveIdx(idx)}>
               <div className="rrev-hdr">
                 <span className={`rtag ${req.type}`}>{req.type}</span>
                 <div style={{flex:1,minWidth:0}}>
-                  <div style={{fontFamily:'JetBrains Mono',fontSize:'.58rem',color:'var(--muted)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{req.pws}</div>
-                  {idx !== activeIdx && (
-                    <div style={{fontSize:'.72rem',color:'rgba(242,237,228,.55)',marginTop:'2px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{req.text.slice(0, 60)}…</div>
-                  )}
+                  <div style={{fontFamily:'JetBrains Mono',fontSize:'.58rem',color:'var(--muted)'}}>{req.pws}</div>
+                  {idx!==activeIdx&&<div style={{fontSize:'.72rem',color:'rgba(242,237,228,.5)',marginTop:'1px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{req.text.slice(0,58)}…</div>}
                 </div>
-                <span style={{fontSize:'.8rem',flexShrink:0,marginLeft:'4px'}}>{reviewed.has(idx) ? '✅' : '○'}</span>
+                <span style={{fontSize:'.8rem',flexShrink:0}}>{reviewed.has(idx)?'✅':'○'}</span>
               </div>
-
-              {idx === activeIdx && (
+              {idx===activeIdx&&(
                 <div className="rrev-body">
-                  <div className="rrev-text"
-                    dangerouslySetInnerHTML={{__html: req.text.replace(/\b(shall|must|will|should)\b/gi, '<em>$1</em>')}}
-                  />
+                  <div className="rrev-text" dangerouslySetInnerHTML={{__html:req.text.replace(/\b(shall|must|will|should)\b/gi,'<em>$1</em>')}}/>
                   <div style={{fontSize:'.65rem',color:'var(--muted)',marginTop:'4px',fontFamily:'JetBrains Mono'}}>
-                    Section: {sections.find(s => s.requirements.some(r => r.id === req.id))?.title || '—'}
+                    {sections.find(s=>s.requirements.some(r=>r.id===req.id))?.title||'—'}
                   </div>
                   <div className="rrev-actions">
-                    <button className="btn bg" style={{fontSize:'.64rem'}} disabled={activeIdx === 0} onClick={e => { e.stopPropagation(); goPrev(); }}>← Prev</button>
-                    <button className="btn bai" style={{fontSize:'.64rem'}} onClick={e => { e.stopPropagation(); goNext(); }}>
-                      {reviewed.has(activeIdx) ? 'Next →' : 'Mark Reviewed →'}
+                    <button className="btn bg" style={{fontSize:'.63rem'}} disabled={activeIdx===0} onClick={e=>{e.stopPropagation();goPrev();}}>← Prev</button>
+                    <button className="btn bai" style={{fontSize:'.63rem'}} onClick={e=>{e.stopPropagation();goNext();}}>
+                      {reviewed.has(activeIdx)?'Next →':'Mark Reviewed →'}
                     </button>
-                    <span style={{marginLeft:'auto',fontSize:'.63rem',color:'var(--muted)'}}>{idx + 1} / {allReqs.length}</span>
+                    <span style={{marginLeft:'auto',fontSize:'.62rem',color:'var(--muted)'}}>{idx+1}/{allReqs.length}</span>
                   </div>
                 </div>
               )}
             </div>
           ))}
         </div>
-
         <div className="proceed-banner">
-          {allReviewed ? (
-            <>
-              <span style={{fontSize:'.79rem',color:'var(--green)',fontWeight:600}}>✓ All {allReqs.length} requirements reviewed</span>
-              <button className="btn bp btn-lg" style={{marginLeft:'auto'}} onClick={onProceed}>Draft Responses →</button>
-            </>
-          ) : (
-            <>
-              <span style={{fontSize:'.74rem',color:'var(--muted)',lineHeight:1.4}}>
-                {allReqs.length - reviewedCount} remaining
-              </span>
-              <button className="btn bg" style={{marginLeft:'auto',fontSize:'.67rem'}} onClick={onProceed}>Skip Review →</button>
-            </>
-          )}
+          {allReviewed
+            ? <><span style={{fontSize:'.79rem',color:'var(--green)',fontWeight:600}}>✓ All {allReqs.length} reviewed</span><button className="btn bp btn-lg" style={{marginLeft:'auto'}} onClick={onProceed}>Draft Responses →</button></>
+            : <><span style={{fontSize:'.74rem',color:'var(--muted)'}}>{allReqs.length-reviewedCount} remaining</span><button className="btn bg" style={{marginLeft:'auto',fontSize:'.67rem'}} onClick={onProceed}>Skip Review →</button></>
+          }
         </div>
       </div>
     </div>
   );
 }
 
+/* ── AUTH SCREEN ──────────────────────────────────────────────────────────── */
+function AuthScreen({ onAuth }) {
+  const [tab, setTab]         = useState('signin');
+  const [email, setEmail]     = useState('');
+  const [password, setPass]   = useState('');
+  const [name, setName]       = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError]     = useState('');
+  const [msg, setMsg]         = useState('');
+
+  const submit = async () => {
+    setLoading(true); setError(''); setMsg('');
+    try {
+      if (tab === 'signin') {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        onAuth(data.user);
+      } else if (tab === 'signup') {
+        const { data, error } = await supabase.auth.signUp({ email, password,
+          options: { data: { full_name: name } } });
+        if (error) throw error;
+        if (data.user && !data.session) setMsg('Check your email to confirm your account, then sign in.');
+        else if (data.user) onAuth(data.user);
+      } else {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin,
+        });
+        if (error) throw error;
+        setMsg('Password reset email sent — check your inbox.');
+      }
+    } catch(e) {
+      setError(e.message || 'Something went wrong');
+    } finally { setLoading(false); }
+  };
+
+  return (
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div className="auth-logo">Proposal<b>Forge</b></div>
+        <div className="auth-sub">RFP Intelligence Platform</div>
+        {tab !== 'forgot' && (
+          <div className="auth-tabs">
+            <div className={`auth-tab ${tab==='signin'?'act':''}`} onClick={()=>{setTab('signin');setError('');setMsg('');}}>Sign In</div>
+            <div className={`auth-tab ${tab==='signup'?'act':''}`} onClick={()=>{setTab('signup');setError('');setMsg('');}}>Sign Up</div>
+          </div>
+        )}
+        {tab==='forgot'&&<div style={{fontSize:'.8rem',fontWeight:600,marginBottom:'14px',color:'var(--accent)'}}>Reset Password</div>}
+        {error&&<div className="auth-err">{error}</div>}
+        {msg&&<div className="auth-ok">{msg}</div>}
+        {tab==='signup'&&(
+          <div className="auth-field">
+            <div className="auth-label">Full Name</div>
+            <input className="auth-input" placeholder="Jane Smith" value={name} onChange={e=>setName(e.target.value)}/>
+          </div>
+        )}
+        <div className="auth-field">
+          <div className="auth-label">Email</div>
+          <input className="auth-input" type="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)}
+            onKeyDown={e=>e.key==='Enter'&&submit()}/>
+        </div>
+        {tab!=='forgot'&&(
+          <div className="auth-field">
+            <div className="auth-label">Password</div>
+            <input className="auth-input" type="password" placeholder="••••••••" value={password} onChange={e=>setPass(e.target.value)}
+              onKeyDown={e=>e.key==='Enter'&&submit()}/>
+          </div>
+        )}
+        <button className="btn bp" style={{width:'100%',justifyContent:'center',padding:'10px',fontSize:'.82rem',borderRadius:'6px',marginTop:'4px'}}
+          onClick={submit} disabled={loading}>
+          {loading?<span className="spin">⟳</span>:tab==='signin'?'Sign In':tab==='signup'?'Create Account':'Send Reset Email'}
+        </button>
+        {tab==='signin'&&<div className="auth-link" onClick={()=>{setTab('forgot');setError('');setMsg('');}}>Forgot password? <span>Reset it</span></div>}
+        {tab==='forgot'&&<div className="auth-link" onClick={()=>{setTab('signin');setError('');setMsg('');}}>← <span>Back to sign in</span></div>}
+      </div>
+    </div>
+  );
+}
+
+/* ── PROFILE DROPDOWN ─────────────────────────────────────────────────────── */
+function ProfileBtn({ user, onSignOut }) {
+  const [open, setOpen] = useState(false);
+  const initials = (user.user_metadata?.full_name||user.email||'U').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  return (
+    <div style={{position:'relative'}}>
+      <div className="prof-btn" onClick={()=>setOpen(!open)}>
+        <span style={{width:'20px',height:'20px',borderRadius:'50%',background:'rgba(200,169,110,.25)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'.6rem',fontWeight:700}}>{initials}</span>
+        {user.user_metadata?.full_name||user.email?.split('@')[0]}
+        <span style={{fontSize:'.6rem'}}>▾</span>
+      </div>
+      {open&&(
+        <div className="prof-menu" onClick={()=>setOpen(false)}>
+          <div style={{padding:'7px 10px 5px',fontSize:'.65rem',color:'var(--muted)',borderBottom:'1px solid var(--border)',marginBottom:'4px'}}>{user.email}</div>
+          <div className="prof-item danger" onClick={onSignOut}>Sign Out</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── UPLOAD SCREEN ────────────────────────────────────────────────────────── */
 function UploadScreen({ onUpload, sessions }) {
   const [drag, setDrag] = useState(false);
   const ref = useRef(null);
@@ -719,7 +960,7 @@ function UploadScreen({ onUpload, sessions }) {
         <input ref={ref} type="file" className="fi" accept=".txt,.pdf,.docx,.doc,.json" onChange={e=>handleFile(e.target.files[0])}/>
         <span className="up-ic">{drag?'📂':'📄'}</span>
         <div className="up-t">{drag?'Drop to Load':'Drop RFP Here'}</div>
-        <div className="up-s">Drag &amp; drop your solicitation file, or click to browse.<br/>Also accepts a <strong style={{color:'var(--accent)'}}>session .json</strong> to restore previous work.</div>
+        <div className="up-s">Drag &amp; drop your solicitation, or click to browse.<br/>Also accepts a <strong style={{color:'var(--accent)'}}>session .json</strong> to restore work.</div>
         <div className="fps">{['.TXT','.PDF','.DOCX','.DOC','.JSON'].map(f=><span key={f} className="fp">{f}</span>)}</div>
         <button className="btn bp btn-xl" onClick={e=>{e.stopPropagation();ref.current?.click()}}>📁 Browse Files</button>
       </div>
@@ -740,6 +981,7 @@ function UploadScreen({ onUpload, sessions }) {
   );
 }
 
+/* ── PROCESSING MODAL ─────────────────────────────────────────────────────── */
 function ProcessingModal({ filename }) {
   const steps = [{l:'Parsing document…'},{l:'Extracting requirements…'},{l:'Grouping by section…'},{l:'Building compliance matrix…'},{l:'Ready'}];
   const [cur, setCur] = useState(0);
@@ -757,6 +999,7 @@ function ProcessingModal({ filename }) {
   );
 }
 
+/* ── OVERVIEW ─────────────────────────────────────────────────────────────── */
 function Overview({ sections, projectName, orgSettings, onOrgChange, onNavigate }) {
   const all=sections.flatMap(s=>s.requirements); const total=all.length;
   const app=all.filter(r=>r.status==='approved').length;
@@ -776,66 +1019,54 @@ function Overview({ sections, projectName, orgSettings, onOrgChange, onNavigate 
         <div className="mc"><div className="mv" style={{color:openC>0?'var(--blue)':'var(--muted)'}}>{openC}</div><div className="ml">Open Comments</div></div>
       </div>
       <div style={{marginBottom:'18px'}}>
-        <div style={{fontSize:'.67rem',color:'var(--muted)',marginBottom:'4px',display:'flex',justifyContent:'space-between'}}><span>Overall Progress</span><span style={{color:'var(--accent)'}}>{pct}%</span></div>
+        <div style={{fontSize:'.67rem',color:'var(--muted)',marginBottom:'4px',display:'flex',justifyContent:'space-between'}}><span>Progress</span><span style={{color:'var(--accent)'}}>{pct}%</span></div>
         <div className="pbt" style={{height:'6px'}}><div className="pbf" style={{width:`${pct}%`}}/></div>
         <div style={{display:'flex',gap:'14px',marginTop:'6px',flexWrap:'wrap',fontSize:'.69rem'}}>
-          <span style={{color:'var(--green)'}}>● {app} Approved</span>
-          <span style={{color:'var(--accent)'}}>● {ai} AI Draft</span>
-          <span style={{color:'var(--blue)'}}>● {ed} Edited</span>
-          <span style={{color:'var(--muted)'}}>○ {empty} Empty</span>
+          <span style={{color:'var(--green)'}}>● {app} Approved</span><span style={{color:'var(--accent)'}}>● {ai} AI Draft</span>
+          <span style={{color:'var(--blue)'}}>● {ed} Edited</span><span style={{color:'var(--muted)'}}>○ {empty} Empty</span>
           {flags>0&&<span style={{color:'#f09090'}}>🚩 {flags} Flagged</span>}
         </div>
       </div>
       <div className="oas">
         <div className="oat">Organisation Context <span style={{fontSize:'.68rem',color:'var(--muted)',fontWeight:400}}>— used in every AI draft</span></div>
         <div className="oar">
-          <div className="oaf"><div className="oal">Company Name</div>
-            <input className="oai" value={orgSettings.name} onChange={e=>onOrgChange('name',e.target.value)} placeholder="e.g. Victor 12, Inc."/>
-          </div>
-          <div className="oaf"><div className="oal">Contract / Programme</div>
-            <input className="oai" value={orgSettings.contract} onChange={e=>onOrgChange('contract',e.target.value)} placeholder="e.g. VBA VTESS TOQR"/>
-          </div>
+          <div className="oaf"><div className="oal">Company Name</div><input className="oai" value={orgSettings.name} onChange={e=>onOrgChange('name',e.target.value)} placeholder="e.g. Victor 12, Inc."/></div>
+          <div className="oaf"><div className="oal">Contract</div><input className="oai" value={orgSettings.contract} onChange={e=>onOrgChange('contract',e.target.value)} placeholder="e.g. VBA VTESS TOQR"/></div>
         </div>
-        <div className="oaf">
-          <div className="oal">Key Differentiators &amp; Past Performance</div>
-          <textarea className="oata" value={orgSettings.context} onChange={e=>onOrgChange('context',e.target.value)}
-            placeholder="e.g. Incumbent 11+ years, SDVOSB, 93% retention, CPARS Exceptional, Agile/Scrum, DHS 508 Testers on staff…" rows={3}/>
+        <div className="oaf"><div className="oal">Key Differentiators &amp; Past Performance</div>
+          <textarea className="oata" value={orgSettings.context} onChange={e=>onOrgChange('context',e.target.value)} rows={3}
+            placeholder="e.g. Incumbent 11+ years, SDVOSB, 93% retention, CPARS Exceptional…"/>
         </div>
       </div>
       <div className="fl" style={{marginBottom:'10px'}}>Compliance Matrix<span style={{marginLeft:'auto',fontSize:'.63rem',color:'var(--muted)',fontWeight:400,textTransform:'none',letterSpacing:0}}>Click row to navigate</span></div>
-      <table className="ctbl"><thead><tr>
-        <th>Section</th><th>Requirement</th><th>Type</th><th>Ref</th><th>Status</th><th>Cmts</th>
-      </tr></thead><tbody>
-        {all.map(r=>{
-          const sec=sections.find(s=>s.requirements.some(x=>x.id===r.id));
-          const oc=r.comments.filter(c=>!c.resolved).length;
-          return (
-            <tr key={r.id} className="cr" onClick={()=>onNavigate(sec?.id)} title={`Go to ${sec?.title}`}>
-              <td style={{color:'var(--muted)',fontSize:'.7rem',whiteSpace:'nowrap'}}>{sec?.title}</td>
-              <td style={{maxWidth:'200px',fontSize:'.73rem'}}>{r.text.slice(0,68)}…</td>
-              <td><span className={`rtag ${r.type}`} style={{fontSize:'.56rem'}}>{r.type.toUpperCase()}</span></td>
-              <td style={{fontFamily:'JetBrains Mono',fontSize:'.6rem',color:'var(--muted)',whiteSpace:'nowrap'}}>{r.pws}</td>
-              <td>
-                {r.status==='approved'   &&<span className="sp sp-g">✓ Approved</span>}
-                {r.status==='ai-filled'  &&<span className="sp sp-a">✦ AI Draft</span>}
-                {r.status==='user-edited'&&<span className="sp sp-b">✎ Edited</span>}
-                {r.status==='empty'      &&<span className="sp sp-m">○ Empty</span>}
-              </td>
-              <td>{oc>0?<span className="sp sp-r">💬{oc}</span>:<span style={{color:'var(--muted)',fontSize:'.68rem'}}>—</span>}</td>
-            </tr>
-          );
-        })}
-      </tbody></table>
+      <table className="ctbl"><thead><tr><th>Section</th><th>Requirement</th><th>Type</th><th>Ref</th><th>Status</th><th>Cmts</th></tr></thead>
+      <tbody>{all.map(r=>{
+        const sec=sections.find(s=>s.requirements.some(x=>x.id===r.id));
+        const oc=r.comments.filter(c=>!c.resolved).length;
+        return (<tr key={r.id} className="cr" onClick={()=>onNavigate(sec?.id)}>
+          <td style={{color:'var(--muted)',fontSize:'.7rem',whiteSpace:'nowrap'}}>{sec?.title}</td>
+          <td style={{maxWidth:'200px',fontSize:'.73rem'}}>{r.text.slice(0,68)}…</td>
+          <td><span className={`rtag ${r.type}`} style={{fontSize:'.56rem'}}>{r.type.toUpperCase()}</span></td>
+          <td style={{fontFamily:'JetBrains Mono',fontSize:'.6rem',color:'var(--muted)',whiteSpace:'nowrap'}}>{r.pws}</td>
+          <td>
+            {r.status==='approved'   &&<span className="sp sp-g">✓ Approved</span>}
+            {r.status==='ai-filled'  &&<span className="sp sp-a">✦ AI Draft</span>}
+            {r.status==='user-edited'&&<span className="sp sp-b">✎ Edited</span>}
+            {r.status==='empty'      &&<span className="sp sp-m">○ Empty</span>}
+          </td>
+          <td>{oc>0?<span className="sp sp-r">💬{oc}</span>:<span style={{color:'var(--muted)',fontSize:'.68rem'}}>—</span>}</td>
+        </tr>);
+      })}</tbody></table>
     </div>
   );
 }
 
-function ExportScreen({ sections, projectName, orgSettings, onToast }) {
+/* ── EXPORT SCREEN ────────────────────────────────────────────────────────── */
+function ExportScreen({ sections, projectName, orgSettings, docHtml, allReqs, onToast }) {
   const all=sections.flatMap(s=>s.requirements);
   const app=all.filter(r=>r.status==='approved').length; const total=all.length;
   const empty=all.filter(r=>r.status==='empty'||r.aiContent?.startsWith('\u26a0')).length;
   const openC=all.flatMap(r=>r.comments).filter(c=>!c.resolved).length;
-  const flags=all.filter(r=>r.flagged).length;
   const [exp, setExp] = useState(false);
 
   const exportDocx = async () => {
@@ -847,20 +1078,18 @@ function ExportScreen({ sections, projectName, orgSettings, onToast }) {
       const blob=await r.blob(); const url=URL.createObjectURL(blob);
       const a=document.createElement('a'); a.href=url;
       const safe=(projectName||'technical_approach').replace(/[^a-z0-9_\- ]/gi,'').trim().replace(/\s+/g,'_').toLowerCase().slice(0,55);
-      a.download=`${safe}_technical_approach.docx`; a.click(); URL.revokeObjectURL(url);
+      a.download=safe+'_technical_approach.docx'; a.click(); URL.revokeObjectURL(url);
       onToast('Word document downloaded!','📄');
-    } catch(e) {
-      onToast(e.message.includes('Failed to fetch')?'⚠ API unreachable — check Vercel env vars':`⚠ ${e.message}`,'⚠');
-    } finally { setExp(false); }
+    } catch(e) { onToast('⚠ '+e.message,'⚠'); } finally { setExp(false); }
   };
 
   const exportTxt = () => {
-    let out=`${projectName}\nTechnical Approach — Volume 1\nPrepared by: ${orgSettings.name||'[Organisation]'}\n${'='.repeat(60)}\n\n`;
+    let out=projectName+'\nTechnical Approach — Volume 1\n'+orgSettings.name+'\n'+'='.repeat(60)+'\n\n';
     sections.forEach(sec=>{
-      out+=`\n${sec.title.toUpperCase()}\n${'-'.repeat(40)}\n\n`;
+      out+='\n'+sec.title.toUpperCase()+'\n'+'-'.repeat(40)+'\n\n';
       sec.requirements.forEach(req=>{
         if(!req.aiContent?.trim()||req.aiContent.startsWith('\u26a0')) return;
-        out+=`[${req.type.toUpperCase()}] ${req.pws}\nRequirement: ${req.text}\n\nResponse:\n${req.aiContent}\n\n${'─'.repeat(40)}\n\n`;
+        out+='['+req.type.toUpperCase()+'] '+req.pws+'\nRequirement: '+req.text+'\n\nResponse:\n'+req.aiContent+'\n\n'+'─'.repeat(40)+'\n\n';
       });
     });
     const url=URL.createObjectURL(new Blob([out],{type:'text/plain'}));
@@ -875,44 +1104,52 @@ function ExportScreen({ sections, projectName, orgSettings, onToast }) {
     onToast('Session saved — drag .json back onto upload screen to restore!','💾');
   };
 
+  const exportAnnotated = () => {
+    if (!docHtml) { onToast('No source document available — upload a .docx file first','⚠'); return; }
+    let out = docHtml;
+    allReqs.forEach((req, idx) => {
+      const needle = req.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const pos = out.indexOf(needle);
+      if (pos === -1) return;
+      out = out.slice(0, pos) + '<mark class="' + req.type + '">' + needle + '</mark>' + out.slice(pos + needle.length);
+    });
+    const fullHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Annotated RFP</title><style>body{font-family:Arial,sans-serif;background:#0d1b2a;color:#f2ede4;margin:0;padding:0}.legend{padding:10px 24px;background:#1a2d42;border-bottom:2px solid #c8a96e;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px}.doc{max-width:860px;margin:0 auto;padding:20px 32px;line-height:1.85;font-size:14px}h1{font-size:1.3em;color:#f2ede4;border-bottom:1px solid #c8a96e;padding-bottom:.3em;margin:1.2em 0 .4em}h2{font-size:1.1em;color:#e8d5a3;margin:1em 0 .3em}p{margin:.5em 0}mark{border-radius:3px;padding:1px 4px}mark.shall,mark.must{background:rgba(217,92,92,.35);color:#ffc0c0}mark.will{background:rgba(74,144,196,.35);color:#c0dcff}mark.should{background:rgba(200,169,110,.35);color:#e8d5a3}</style></head><body><div class="legend"><strong style="color:#c8a96e">ProposalForge — Annotated RFP</strong><span>SHALL/MUST <mark class="shall" style="font-size:11px">red</mark></span><span>WILL <mark class="will" style="font-size:11px">blue</mark></span><span>SHOULD <mark class="should" style="font-size:11px">gold</mark></span></div><div class="doc">' + out + '</div></body></html>';
+    const url=URL.createObjectURL(new Blob([fullHtml],{type:'text/html'}));
+    const a=document.createElement('a');a.href=url;a.download='annotated_rfp.html';a.click();URL.revokeObjectURL(url);
+    onToast('Annotated RFP downloaded!','📄');
+  };
+
   return (
     <div className="ct">
-      <div className="sch"><div className="sref">Export &amp; Finalise</div><div className="stitle">Generate Proposal Document</div><div className="sdesc">Review status and export your technical approach.</div></div>
+      <div className="sch"><div className="sref">Export &amp; Finalise</div><div className="stitle">Generate Proposal Document</div><div className="sdesc">Review status and export.</div></div>
       <div className="og">
         <div className="mc"><div className="mv" style={{color:app===total?'var(--green)':'var(--accent)'}}>{Math.round((app/Math.max(total,1))*100)}%</div><div className="ml">Approved</div></div>
         <div className="mc"><div className="mv" style={{color:'var(--green)'}}>{app}</div><div className="ml">Approved Reqs</div></div>
         <div className="mc"><div className="mv" style={{color:empty>0?'var(--red)':'var(--muted)'}}>{empty}</div><div className="ml">Empty</div></div>
-        <div className="mc"><div className="mv" style={{color:flags>0?'#f09090':'var(--muted)'}}>{flags}</div><div className="ml">Flagged</div></div>
+        <div className="mc"><div className="mv" style={{color:openC>0?'var(--blue)':'var(--muted)'}}>{openC}</div><div className="ml">Open Comments</div></div>
       </div>
-      {empty>0&&<div style={{padding:'9px 13px',background:'rgba(217,92,92,.08)',border:'1px solid rgba(217,92,92,.2)',borderRadius:'7px',fontSize:'.76rem',color:'#f09090',marginBottom:'12px'}}>⚠ {empty} requirement(s) have no response drafted.</div>}
-      {openC>0&&<div style={{padding:'9px 13px',background:'rgba(74,144,196,.08)',border:'1px solid rgba(74,144,196,.2)',borderRadius:'7px',fontSize:'.76rem',color:'var(--blue)',marginBottom:'12px'}}>💬 {openC} review comment(s) remain open.</div>}
+      {empty>0&&<div style={{padding:'9px 13px',background:'rgba(217,92,92,.08)',border:'1px solid rgba(217,92,92,.2)',borderRadius:'7px',fontSize:'.76rem',color:'#f09090',marginBottom:'12px'}}>⚠ {empty} requirement(s) have no response.</div>}
       <div className="hr"/>
       <div style={{fontSize:'.77rem',fontWeight:600,marginBottom:'12px'}}>Export Format</div>
       <div className="eg">
         <div className="ec pri" onClick={exportDocx} style={{opacity:exp?.55:1}}>
-          <div className="ec-ic">{exp?'⏳':'📄'}</div>
-          <div className="ec-n">{exp?'Generating…':'Word Document (.docx)'}</div>
-          <div className="ec-d">Fully formatted .docx — cover page, heading styles, RFP callouts, page numbers, US Letter. Generated server-side via the docx library.</div>
+          <div className="ec-ic">{exp?'⏳':'📄'}</div><div className="ec-n">{exp?'Generating…':'Word Document (.docx)'}</div>
+          <div className="ec-d">Formatted .docx with cover page, heading styles, RFP callouts, and page numbers.</div>
           <div style={{marginTop:'9px'}}><span className="badge bg-a">Recommended</span></div>
         </div>
         <div className="ec" onClick={exportTxt}>
           <div className="ec-ic">📋</div><div className="ec-n">Plain Text (.txt)</div>
-          <div className="ec-d">All responses with requirement labels in clean text. Paste directly into any word processor.</div>
-          <div style={{marginTop:'9px'}}><span className="badge bg-b">Instant</span></div>
+          <div className="ec-d">All responses with labels. Paste into any word processor.</div>
         </div>
         <div className="ec" onClick={exportJson}>
           <div className="ec-ic">💾</div><div className="ec-n">Session Backup (.json)</div>
-          <div className="ec-d">Saves all responses, comments, flags, and org settings. Drag back onto the upload screen — any device — to restore.</div>
+          <div className="ec-d">Saves all responses, comments, flags, and settings. Drag back to restore.</div>
         </div>
-        <div className="ec" onClick={()=>onToast('Compliance report coming soon!','📊')}>
-          <div className="ec-ic">📊</div><div className="ec-n">Compliance Report</div>
-          <div className="ec-d">RFP vs. response cross-reference matrix with gap analysis and coverage summary.</div>
-          <div style={{marginTop:'9px'}}><span className="badge bg-b">Coming Soon</span></div>
+        <div className="ec" onClick={exportAnnotated}>
+          <div className="ec-ic">🖊</div><div className="ec-n">Annotated RFP (.html)</div>
+          <div className="ec-d">Original document with all SHALL/MUST/WILL/SHOULD highlighted by type. Opens in any browser.</div>
+          <div style={{marginTop:'9px'}}><span className="badge bg-b">New</span></div>
         </div>
-      </div>
-      <div className="hr"/>
-      <div style={{fontSize:'.71rem',color:'var(--muted)',lineHeight:1.7}}>
-        <strong style={{color:'var(--white)'}}>DOCX on Vercel:</strong> "Word Document" calls <code style={{background:'rgba(0,0,0,.3)',padding:'1px 5px',borderRadius:'3px',fontSize:'.68rem'}}>/api/export-docx</code>, a serverless function that builds the file with the <code style={{background:'rgba(0,0,0,.3)',padding:'1px 5px',borderRadius:'3px',fontSize:'.68rem'}}>docx</code> npm package and streams it as a direct download.
       </div>
     </div>
   );
@@ -927,26 +1164,43 @@ function EditableProjName({ name, onChange }) {
     : <span className="pn" title="Click to rename" onClick={()=>setEditing(true)}>✎ {name||'Untitled'}</span>;
 }
 
+/* ── MAIN APP ─────────────────────────────────────────────────────────────── */
 function App() {
+  const [user, setUser]            = useState(null);
+  const [authLoading, setAuthLoad] = useState(true);
   const [appState, setAppState]    = useState('upload');
-  const [rawText, setRawText]        = useState('');
-  const fileRef = useRef(null);
   const [sections, dispatch]       = useReducer(sectionsReducer, []);
   const [projectName, setProjName] = useState('');
   const [filename, setFilename]    = useState('');
+  const [rawText, setRawText]      = useState('');
+  const [docHtml, setDocHtml]      = useState('');
   const [activeTab, setActiveTab]  = useState('overview');
   const [toast, setToast]          = useState(null);
   const [serverOk, setServerOk]    = useState(null);
   const [batchSec, setBatchSec]    = useState(null);
   const [orgSettings, setOrg]      = useState({name:'',contract:'',context:''});
   const [sessions, setSessions]    = useState(loadSessions);
+  const [docCtx, setDocCtx]        = useState(null); // { req } or null
+  const fileRef   = useRef(null);
   const saveTimer = useRef(null);
+
+  // Check auth on mount
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user || null);
+      setAuthLoad(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user || null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   useEffect(()=>{ window.__pfProject = projectName; },[projectName]);
   useEffect(()=>{
     window.__pfOrgCtx = [
-      orgSettings.name     ? `Company: ${orgSettings.name}` : '',
-      orgSettings.contract ? `Contract: ${orgSettings.contract}` : '',
+      orgSettings.name     ? 'Company: '+orgSettings.name : '',
+      orgSettings.contract ? 'Contract: '+orgSettings.contract : '',
       orgSettings.context  || '',
     ].filter(Boolean).join('\n');
   },[orgSettings]);
@@ -962,7 +1216,7 @@ function App() {
 
   const toast$ = useCallback((msg,icon='✓')=>{ setToast({msg,icon}); setTimeout(()=>setToast(null),4500); },[]);
 
-  // Debounced auto-save
+  // Debounced autosave
   useEffect(()=>{
     if (appState!=='workspace'||sections.length===0) return;
     clearTimeout(saveTimer.current);
@@ -982,33 +1236,31 @@ function App() {
       dispatch({type:'SET',sections:sessionData.sections||[]});
       if (sessionData.orgSettings) setOrg(sessionData.orgSettings);
       setAppState('workspace'); setActiveTab('overview');
-      toast$(`Restored: ${sessionData.projectName}`,'📋'); return;
+      toast$('Restored: '+sessionData.projectName,'📋'); return;
     }
     if (mode==='demo') {
       fileRef.current = null;
       setFilename('VTESS_PWS_Demo.txt'); setProjName('VBA Training Enterprise-wide Solutions and Support (VTESS)');
-      setOrg({name:'Victor 12, Inc.',contract:'VTESS TOQR 36C10D22Q0032',context:'Incumbent contractor for 11+ years, SDVOSB, 93% staff retention, CPARS Exceptional in Quality/Schedule/Management, Zendesk PMR dashboards, Agile/Scrum delivery, DHS-certified Section 508 Trusted Testers on staff, 16% Veterans including CEO.'});
-      setAppState('processing');
+      setOrg({name:'Victor 12, Inc.',contract:'VTESS TOQR 36C10D22Q0032',context:'Incumbent 11+ years, SDVOSB, 93% retention, CPARS Exceptional, Zendesk PMR dashboards, Agile/Scrum, DHS 508 Testers.'});
+      setRawText(DEMO_TEXT); setAppState('processing');
       setTimeout(()=>{
-        setRawText(DEMO_TEXT);
-        const reqs=extractRequirements(DEMO_TEXT);
-        dispatch({type:'SET',sections:groupRequirements(reqs)});
+        dispatch({type:'SET',sections:groupRequirements(extractRequirements(DEMO_TEXT))});
         setAppState('review');
-        toast$(`Demo loaded: ${reqs.length} requirements — review them below`,'✓');
+        toast$('Demo loaded — review requirements below','✓');
       },3400); return;
     }
     if (!file) return;
     fileRef.current = file;
     setFilename(file.name); setProjName(file.name.replace(/\.(txt|pdf|docx|doc)$/i,'').replace(/[_\-]+/g,' ').trim());
     setAppState('processing');
-    const text=await readFileText(file);
+    const text = await readFileText(file);
     setTimeout(()=>{
-      const reqs=extractRequirements(text);
-      if (reqs.length===0) { setAppState('upload'); toast$('No requirements found. Ensure the document contains shall/must/will/should language.','⚠'); return; }
+      const reqs = extractRequirements(text);
+      if (reqs.length===0) { setAppState('upload'); toast$('No requirements found.','⚠'); return; }
       setRawText(text);
       dispatch({type:'SET',sections:groupRequirements(reqs)});
       setAppState('review');
-      toast$(`Extracted ${reqs.length} requirements — review them below`,'✓');
+      toast$('Extracted '+reqs.length+' requirements — review them below','✓');
     },3200);
   };
 
@@ -1027,7 +1279,7 @@ function App() {
       } catch {}
       await new Promise(res=>setTimeout(res,350));
     }
-    setBatchSec(null); toast$(`Generated ${empty.length} draft${empty.length!==1?'s':''}  ✦`,'✦');
+    setBatchSec(null); toast$('Generated '+empty.length+' drafts','✦');
   },[sections]);
 
   const getSectionStatus = id=>{
@@ -1037,19 +1289,34 @@ function App() {
     if(c>0||reqs.some(r=>r.status!=='empty')) return 'partial';
     return 'empty';
   };
-
   const getEmptyCount = id=>(sections.find(s=>s.id===id)?.requirements||[]).filter(r=>!r.aiContent?.trim()||r.aiContent.startsWith('\u26a0')).length;
+  const activeSec = sections.find(s=>s.id===activeTab);
 
-  const activeSec=sections.find(s=>s.id===activeTab);
+  const handleViewInDoc = useCallback(req => {
+    setDocCtx({ req });
+  }, []);
+
+  // Capture docHtml when review pane loads it
+  const handleDocHtmlReady = useCallback(html => {
+    setDocHtml(html);
+  }, []);
+
+  if (authLoading) return (
+    <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--muted)'}}>
+      <span className="spin" style={{fontSize:'1.5rem'}}>⟳</span>
+    </div>
+  );
+
+  if (!user) return <AuthScreen onAuth={u=>setUser(u)}/>;
 
   return (
     <div style={{display:'flex',flexDirection:'column',height:'100%'}}>
       <div className="tb">
-        <div className="logo">Proposal<b>Forge</b><sup>v3</sup></div>
+        <div className="logo">Proposal<b>Forge</b><sup>v4</sup></div>
         <div className="vd"/>
         {appState==='workspace'
           ? <EditableProjName name={projectName} onChange={setProjName}/>
-          : <span style={{fontSize:'.75rem',color:'var(--muted)'}}>RFP Intelligence Platform</span>}
+          : <span style={{fontSize:'.75rem',color:'var(--muted)'}}>{appState==='review'?'RFP Review':'RFP Intelligence Platform'}</span>}
         <div className="tr">
           {serverOk==='ok'   &&<span className="badge bg-g">● Connected</span>}
           {serverOk==='nokey'&&<span className="badge bg-r">⚠ No API Key</span>}
@@ -1059,8 +1326,12 @@ function App() {
               <div className="pbt" style={{width:'58px',height:'3px'}}><div className="pbf" style={{width:`${pct}%`}}/></div>{pct}%
             </div>
             <span className="badge bg-a">{approved}/{total}</span>
-            <button className="btn bg btn-lg" onClick={()=>{setAppState('upload');dispatch({type:'SET',sections:[]});setActiveTab('overview');}}>↩ New RFP</button>
+            <button className="btn bg" style={{fontSize:'.7rem'}} onClick={()=>{setAppState('upload');dispatch({type:'SET',sections:[]});setActiveTab('overview');}}>↩ New RFP</button>
           </>}
+          {appState==='review'&&<>
+            <button className="btn bbl" style={{fontSize:'.7rem'}} onClick={()=>{setAppState('upload');dispatch({type:'SET',sections:[]});}}>↩ New RFP</button>
+          </>}
+          <ProfileBtn user={user} onSignOut={()=>supabase.auth.signOut()}/>
         </div>
       </div>
 
@@ -1071,8 +1342,7 @@ function App() {
             const ec=getEmptyCount(s.id);
             return (
               <div key={s.id} className={`stab ${activeTab===s.id?'act':getSectionStatus(s.id)==='done'?'done':''}`} onClick={()=>setActiveTab(s.id)}>
-                <span className="sn">{i+2}</span>{s.title}
-                {ec>0&&<span className="ecnt">{ec}</span>}
+                <span className="sn">{i+2}</span>{s.title}{ec>0&&<span className="ecnt">{ec}</span>}
               </div>
             );
           })}
@@ -1094,8 +1364,7 @@ function App() {
                   <div className={`si ${activeTab===s.id?'act':''}`} onClick={()=>setActiveTab(s.id)}>
                     <div className={`dot ${getSectionStatus(s.id)==='done'?'g':getSectionStatus(s.id)==='partial'?'a':''}`}/>
                     <span style={{flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.title}</span>
-                    {ec>0
-                      ?<span style={{fontSize:'.6rem',background:'rgba(217,92,92,.18)',color:'#f09090',padding:'1px 5px',borderRadius:'10px',flexShrink:0}}>{ec}</span>
+                    {ec>0?<span style={{fontSize:'.6rem',background:'rgba(217,92,92,.18)',color:'#f09090',padding:'1px 5px',borderRadius:'10px',flexShrink:0}}>{ec}</span>
                       :<span style={{fontSize:'.63rem',color:'var(--muted)',flexShrink:0}}>{s.requirements.length}</span>}
                   </div>
                   {activeTab===s.id&&s.requirements.map(r=>(
@@ -1108,7 +1377,7 @@ function App() {
                 </div>
               );
             })}
-            <div className={`si ${activeTab==='export'?'act':''}`} onClick={()=>setActiveTab('export')}><div className="dot"/>Export &amp; Finalise</div>
+            <div className={`si ${activeTab==='export'?'act':''}`} onClick={()=>setActiveTab('export')}><div className="dot"/>Export</div>
             <div className="shr"/>
             <div className="sh">Types</div>
             {['shall','must','will','should'].map(t=>(
@@ -1121,20 +1390,18 @@ function App() {
         )}
 
         {appState==='upload'&&<UploadScreen onUpload={handleUpload} sessions={sessions}/>}
-        {appState==='review'&&<RFPReviewPane
-          rawText={rawText}
-          fileRef={fileRef}
-          sections={sections}
-          onProceed={()=>{ setAppState('workspace'); setActiveTab('overview'); toast$('RFP review complete — draft your responses','✓'); }}
-          onBack={()=>setAppState('upload')}
-        />}
+        {appState==='review'&&<RFPReviewPane rawText={rawText} fileRef={fileRef} sections={sections}
+          onProceed={()=>{ setAppState('workspace'); setActiveTab('overview'); toast$('Review complete — draft your responses','✓'); }}
+          onBack={()=>{ setAppState('upload'); dispatch({type:'SET',sections:[]}); }}/>}
         {appState==='workspace'&&activeTab==='overview'&&<Overview sections={sections} projectName={projectName} orgSettings={orgSettings} onOrgChange={(k,v)=>setOrg(p=>({...p,[k]:v}))} onNavigate={setActiveTab}/>}
-        {appState==='workspace'&&activeTab==='export'&&<ExportScreen sections={sections} projectName={projectName} orgSettings={orgSettings} onToast={toast$}/>}
-        {appState==='workspace'&&activeSec&&<SectionView section={activeSec} dispatch={dispatch} onBatchGenerate={batchGenerate} batchRunning={batchSec===activeSec.id}/>}
+        {appState==='workspace'&&activeTab==='export'&&<ExportScreen sections={sections} projectName={projectName} orgSettings={orgSettings} docHtml={docHtml} allReqs={allReqs} onToast={toast$}/>}
+        {appState==='workspace'&&activeSec&&<SectionView section={activeSec} dispatch={dispatch} onBatchGenerate={batchGenerate} batchRunning={batchSec===activeSec.id} onViewInDoc={handleViewInDoc}/>}
       </div>
 
       {appState==='processing'&&<ProcessingModal filename={filename}/>}
       {toast&&<div className="toast"><span className="ti">{toast.icon}</span>{toast.msg}</div>}
+
+      {docCtx&&<DocContextPanel docHtml={docHtml||rawText} allReqs={allReqs} focusReq={docCtx.req} onClose={()=>setDocCtx(null)}/>}
     </div>
   );
 }
