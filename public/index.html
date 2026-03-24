@@ -30,7 +30,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 /* ── TOPBAR ─────────────────────────────────────────────────────────────── */
 .tb{height:var(--th);flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 20px;
   background:var(--glass);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);z-index:50}
-.logo{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--accent);letter-spacing:-.5px;white-space:nowrap;flex-shrink:0}
+.logo{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--accent);letter-spacing:-.5px;white-space:nowrap;flex-shrink:0;transition:opacity .15s;cursor:pointer}.logo:hover{opacity:.75}
 .logo b{color:var(--white);font-weight:inherit}
 .logo sup{font-size:.46rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;vertical-align:super;margin-left:2px;font-family:'DM Sans',sans-serif}
 .vd{width:1px;height:16px;background:var(--border);flex-shrink:0}
@@ -848,6 +848,7 @@ function Section2Requirements({sections,dispatch,onViewInDoc}){
 /* ── SECTION 3: TECHNICAL APPROACH BUILDER ──────────────────────────────── */
 function Section3TA({sections,projectName,orgSettings}){
   const[activeSec,setActiveSec]=useState('intro');
+  const[docMode,setDocMode]=useState('dark'); // 'dark' | 'light'
   const[docContent,setDocContent]=useState(()=>{
     const init={};
     V12_TA_TEMPLATE.sections.forEach(s=>{
@@ -923,6 +924,9 @@ function Section3TA({sections,projectName,orgSettings}){
       {/* Document panel */}
       <div className="ta-doc">
         <div className="ta-toolbar">
+          <button className="tb-btn" title="Undo (Ctrl+Z)" onMouseDown={e=>{e.preventDefault();document.execCommand('undo');}}>↩ Undo</button>
+          <button className="tb-btn" title="Redo (Ctrl+Y)" onMouseDown={e=>{e.preventDefault();document.execCommand('redo');}}>↪ Redo</button>
+          <div className="ta-toolbar sep"/>
           <button className="tb-btn" title="Bold" onMouseDown={e=>{e.preventDefault();document.execCommand('bold');}}>B</button>
           <button className="tb-btn" title="Italic" style={{fontStyle:'italic'}} onMouseDown={e=>{e.preventDefault();document.execCommand('italic');}}>I</button>
           <button className="tb-btn" title="Underline" style={{textDecoration:'underline'}} onMouseDown={e=>{e.preventDefault();document.execCommand('underline');}}>U</button>
@@ -934,13 +938,35 @@ function Section3TA({sections,projectName,orgSettings}){
           <div className="ta-toolbar sep"/>
           {activeTemplate?.pws?.length>0&&<span style={{fontSize:'.63rem',color:'var(--muted)',fontFamily:'JetBrains Mono'}}>PWS {activeTemplate.pws.slice(0,4).join(', ')}{activeTemplate.pws.length>4?'…':''}</span>}
           <div style={{marginLeft:'auto',display:'flex',gap:'5px'}}>
+            <button className="btn bg" style={{fontSize:'.67rem'}} onClick={()=>setDocMode(m=>m==='dark'?'light':'dark')} title="Toggle light/dark mode">
+              {docMode==='dark'?'☀️ Light Mode':'🌙 Dark Mode'}
+            </button>
             <button className="btn bbl" style={{fontSize:'.67rem'}} onClick={()=>setShowCommentInput(activeSec)}>💬 Comment</button>
             <button className="btn bp" style={{fontSize:'.67rem'}} onClick={exportDocx}>⬇ Export .docx</button>
           </div>
         </div>
 
-        <div className="ta-doc-body" ref={docRef}>
-          <div className="doc-page">
+        <style>{docMode==='light'?`
+          .doc-page { background:#ffffff !important; color:#1a1a1a !important; border:1px solid #e0e0e0 !important; box-shadow:0 2px 16px rgba(0,0,0,.1) !important; }
+          .ta-doc-body { background:#f0f0f0 !important; }
+          .doc-h1 { color:#1a1a1a !important; border-bottom-color:#c8a96e !important; }
+          .doc-h2 { color:#2d2d2d !important; }
+          .doc-h3 { color:#c8a96e !important; }
+          .doc-p { color:#1a1a1a !important; }
+          .doc-p[contenteditable]:focus { background:rgba(200,169,110,.08) !important; }
+          .doc-cover-title { color:#1a1a1a !important; }
+          .doc-cover-sub { color:#555 !important; }
+          .doc-toc-item { color:#333 !important; }
+          .doc-toc-title { color:#c8a96e !important; }
+          .doc-table td { color:#1a1a1a !important; border-color:#ddd !important; }
+          .doc-table th { background:rgba(200,169,110,.15) !important; color:#8b6000 !important; border-color:#ddd !important; }
+          .doc-placeholder { background:#fff8e8 !important; border-color:#c8a96e !important; color:#8b6000 !important; }
+          .doc-comment { background:#fffde8 !important; border-left-color:#f0b429 !important; color:#7a5500 !important; }
+          .doc-fig { background:#f0f4ff !important; border-color:#b0c4de !important; }
+          .doc-fig-label { color:#555 !important; }
+        `:`/* dark mode - defaults apply */`}</style>
+        <div className="ta-doc-body" ref={docRef} style={docMode==='light'?{background:'#f5f5f5'}:{}}>
+          <div className="doc-page" style={docMode==='light'?{background:'#ffffff',border:'1px solid #ddd',boxShadow:'0 2px 12px rgba(0,0,0,.12)',color:'#1a1a1a'}:{}}>
             {/* Cover */}
             {activeSec==='intro'&&(
               <div className="doc-cover">
@@ -969,7 +995,7 @@ function Section3TA({sections,projectName,orgSettings}){
             {/* Section content */}
             {activeTemplate&&(
               <div className="doc-section">
-                <div className="doc-h1">{activeTemplate.h1}</div>
+                <div className="doc-h1" style={docMode==='light'?{color:'#1a1a1a',borderBottomColor:'#c8a96e'}:{}}>{activeTemplate.h1}</div>
 
                 {/* Understanding table */}
                 {activeTemplate.understandingRows?.length>0&&(
@@ -1032,6 +1058,18 @@ function Section3TA({sections,projectName,orgSettings}){
 
         <div className="insert-bar">
           <span style={{fontSize:'.63rem',color:'var(--muted)',marginRight:'4px'}}>Insert:</span>
+          <label className="btn bg" style={{fontSize:'.65rem',cursor:'pointer'}} title="Upload image or media">
+            🖼 Image / Media
+            <input type="file" accept="image/*" style={{display:'none'}} onChange={e=>{
+              const file=e.target.files[0];if(!file)return;
+              const reader=new FileReader();
+              reader.onload=ev=>{
+                const src=ev.target.result;
+                document.execCommand('insertHTML','false','<figure class="doc-fig" contenteditable="false" style="margin:12px 0;text-align:center"><img src="'+src+'" style="max-width:100%;border-radius:5px;border:1px solid rgba(200,169,110,.2)"/><figcaption class="doc-fig-label" contenteditable="true" style="margin-top:6px;font-size:.7rem;color:#8fa3b8;font-style:italic">Figure — '+file.name+'</figcaption></figure>');
+              };
+              reader.readAsDataURL(file);e.target.value='';
+            }}/>
+          </label>
           <button className="btn bg" style={{fontSize:'.65rem'}} onClick={()=>document.execCommand('insertHTML','false','<div class="doc-placeholder" contenteditable="false">[Figure TBD — placeholder]</div>')}>📊 Figure</button>
           <button className="btn bg" style={{fontSize:'.65rem'}} onClick={()=>document.execCommand('insertHTML','false','<table class="doc-table" style="width:100%;margin:10px 0"><thead><tr><th contenteditable>Column 1</th><th contenteditable>Column 2</th></tr></thead><tbody><tr><td contenteditable></td><td contenteditable></td></tr></tbody></table>')}>⊞ Table</button>
           <button className="btn bg" style={{fontSize:'.65rem'}} onClick={()=>{const p=window.getSelection()?.anchorNode?.parentElement;if(p){const d=document.createElement('div');d.className='doc-placeholder';d.textContent='[Metric placeholder — update with current data]';p.after(d);}}}>📈 Metric</button>
@@ -1358,7 +1396,7 @@ function App(){
     <div style={{display:'flex',flexDirection:'column',height:'100%'}}>
       {/* TOPBAR */}
       <div className="tb">
-        <div className="logo">Proposal<b>Forge</b><sup>v5</sup></div>
+        <div className="logo" style={{cursor:"pointer"}} onClick={()=>setView("dash")} title="Back to My Projects">Proposal<b>Forge</b><sup>v5</sup></div>
         <div className="vd"/>
         <div className="breadcrumb">
           <span onClick={()=>setView('dash')}>My Projects</span>
@@ -1369,6 +1407,12 @@ function App(){
           {serverOk==='ok'   &&<span className="badge bg-g">● Connected</span>}
           {serverOk==='nokey'&&<span className="badge bg-r">⚠ No API Key</span>}
           {serverOk==='down' &&<span className="badge bg-r">● Offline</span>}
+          {view==='project'&&<>
+            <label className="btn bg" style={{fontSize:'.69rem',cursor:'pointer'}} title="Upload updated RFP document">
+              📎 Update Doc
+              <input type="file" accept=".txt,.pdf,.docx,.doc" style={{display:'none'}} onChange={e=>{const f=e.target.files[0];if(f)handleUpload(f);e.target.value='';}}/>
+            </label>
+          </>}
           {view==='project'&&total>0&&<><span className="badge bg-a">{approved}/{total} approved</span><span style={{fontSize:'.71rem',color:'var(--muted)'}}>{pct}%</span></>}
           <ProfileBtn user={user} onSignOut={()=>{supa.auth.signOut();setView('dash');}} onDash={()=>setView('dash')}/>
         </div>
