@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/health",          "destination": "/api/health"      },
+    { "source": "/api/generate",    "destination": "/api/generate"    },
+    { "source": "/api/export-docx", "destination": "/api/export-docx" },
+    { "source": "/api/parse-rfp",   "destination": "/api/parse-rfp"   },
+    { "source": "/(.*)",            "destination": "/public/$1"       }
+  ]
+}
