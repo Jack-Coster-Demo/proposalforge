@@ -171,12 +171,44 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 @keyframes sU{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
 .ti{font-size:.92rem;flex-shrink:0;margin-top:1px}
 .hr{height:1px;background:var(--border);margin:14px 0}
+
+/* ── RFP REVIEW PANE ─────────────────────────────────────────────────────── */
+.review-wrap{display:flex;flex:1;overflow:hidden;min-height:0;background:var(--navy)}
+/* Source doc panel */
+.src-panel{flex:1;display:flex;flex-direction:column;border-right:1px solid var(--border);min-width:0}
+.src-toolbar{display:flex;align-items:center;gap:8px;padding:9px 16px;background:rgba(13,27,42,.7);border-bottom:1px solid var(--border);flex-shrink:0}
+.src-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.src-body{flex:1;overflow-y:auto;padding:20px 24px;font-family:'DM Sans',sans-serif;font-size:.82rem;line-height:1.75;color:rgba(242,237,228,.75);white-space:pre-wrap;word-break:break-word}
+.src-body::-webkit-scrollbar{width:4px}.src-body::-webkit-scrollbar-thumb{background:rgba(200,169,110,.13);border-radius:2px}
+.src-body mark{background:rgba(200,169,110,.28);color:var(--white);border-radius:2px;padding:1px 2px;cursor:pointer;transition:background .2s}
+.src-body mark.active{background:rgba(200,169,110,.65);color:var(--navy);font-weight:600;box-shadow:0 0 0 2px var(--accent)}
+/* Req review panel */
+.req-panel{width:420px;flex-shrink:0;display:flex;flex-direction:column;background:rgba(13,27,42,.5)}
+.req-toolbar{display:flex;align-items:center;gap:8px;padding:9px 16px;background:rgba(13,27,42,.7);border-bottom:1px solid var(--border);flex-shrink:0}
+.req-nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+.req-list{flex:1;overflow-y:auto;padding:12px}
+.req-list::-webkit-scrollbar{width:3px}.req-list::-webkit-scrollbar-thumb{background:rgba(200,169,110,.13);border-radius:2px}
+.rrev{border:1px solid var(--border);border-radius:7px;margin-bottom:8px;overflow:hidden;cursor:pointer;transition:all .15s;background:var(--card)}
+.rrev:hover{border-color:rgba(200,169,110,.3)}.rrev.active{border-color:var(--accent);background:rgba(200,169,110,.06)}
+.rrev.reviewed{border-color:rgba(76,175,122,.28);background:rgba(76,175,122,.04)}
+.rrev-hdr{display:flex;align-items:flex-start;gap:7px;padding:9px 11px}
+.rrev-body{padding:0 11px 9px}
+.rrev-text{font-size:.76rem;line-height:1.5;color:var(--muted)}
+.rrev-text em{color:var(--accent);font-style:normal;font-weight:600}
+.rrev-actions{display:flex;gap:5px;margin-top:6px}
+/* Progress bar in review toolbar */
+.rev-prog{flex:1;display:flex;align-items:center;gap:8px}
+.rev-prog-t{flex:1;height:4px;background:var(--nm);border-radius:2px;overflow:hidden}
+.rev-prog-f{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:2px;transition:width .4s}
+/* Proceed banner */
+.proceed-banner{padding:11px 16px;background:rgba(76,175,122,.1);border-top:1px solid rgba(76,175,122,.25);display:flex;align-items:center;gap:10px;flex-shrink:0}
+
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script type="text/babel">
-const { useState, useRef, useEffect, useCallback, useReducer } = React;
+const { useState, useRef, useEffect, useCallback, useReducer, useMemo } = React;
 
 const BOILERPLATE = [
   { label:'Day-1 Readiness',     text:"All proposed personnel hold current background investigations and active credentials, enabling uninterrupted performance from the first day of the contract period with no administrative delay or ramp-up time required." },
@@ -449,6 +481,179 @@ function SectionView({ section, dispatch, onBatchGenerate, batchRunning }) {
   );
 }
 
+
+/* ── RFP REVIEW PANE COMPONENT ───────────────────────────────────────────── */
+function RFPReviewPane({ rawText, sections, onProceed, onBack }) {
+  const allReqs = sections.flatMap(s => s.requirements);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [reviewed, setReviewed] = useState(() => new Set());
+  const srcRef = useRef(null);
+  const activeReqRefs = useRef({});
+
+  const activeReq = allReqs[activeIdx] || null;
+  const reviewedCount = reviewed.size;
+  const allReviewed = reviewedCount === allReqs.length;
+  const pct = Math.round((reviewedCount / Math.max(allReqs.length, 1)) * 100);
+
+  // Build highlighted HTML from raw text
+  const highlightedHtml = useMemo(() => {
+    if (!rawText) return '<span style="color:var(--muted)">No source text available.</span>';
+    let html = rawText
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    // Mark each requirement sentence in source
+    allReqs.forEach((req, idx) => {
+      const escaped = req.text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/[.*+?^${}()|[\]\]/g, '\$&');
+      // Try exact match first, then first 60 chars
+      const short = escaped.slice(0, 60).replace(/[.*+?^${}()|[\]\]/g, s => '\' + s);
+      try {
+        const re = new RegExp('(' + escaped + ')', 'g');
+        html = html.replace(re, `<mark data-idx="${idx}" class="${idx === 0 ? 'active' : ''}">$1</mark>`);
+      } catch {
+        // skip if regex fails
+      }
+    });
+    return html;
+  }, [rawText, allReqs]);
+
+  // Scroll source doc to active requirement
+  useEffect(() => {
+    if (!srcRef.current) return;
+    // Update active class on all marks
+    const marks = srcRef.current.querySelectorAll('mark');
+    marks.forEach(m => {
+      const idx = parseInt(m.getAttribute('data-idx'));
+      m.className = idx === activeIdx ? 'active' : '';
+    });
+    // Scroll active mark into view
+    const activeMark = srcRef.current.querySelector(`mark[data-idx="${activeIdx}"]`);
+    if (activeMark) {
+      activeMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [activeIdx, highlightedHtml]);
+
+  // Scroll req card into view
+  useEffect(() => {
+    const el = activeReqRefs.current[activeIdx];
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [activeIdx]);
+
+  const markReviewed = (idx) => {
+    setReviewed(prev => new Set([...prev, idx]));
+  };
+
+  const goNext = () => {
+    markReviewed(activeIdx);
+    if (activeIdx < allReqs.length - 1) setActiveIdx(activeIdx + 1);
+  };
+
+  const goPrev = () => {
+    if (activeIdx > 0) setActiveIdx(activeIdx - 1);
+  };
+
+  const handleMarkClick = (e) => {
+    const mark = e.target.closest('mark');
+    if (!mark) return;
+    const idx = parseInt(mark.getAttribute('data-idx'));
+    if (!isNaN(idx)) setActiveIdx(idx);
+  };
+
+  return (
+    <div className="review-wrap">
+      {/* LEFT — Source document */}
+      <div className="src-panel">
+        <div className="src-toolbar">
+          <span className="src-title">📄 Source Document</span>
+          <span style={{fontSize:'.68rem',color:'var(--muted)',marginLeft:'8px'}}>
+            {allReqs.length} requirements highlighted
+          </span>
+          <button className="btn bg" style={{marginLeft:'auto',fontSize:'.68rem'}} onClick={onBack}>↩ New RFP</button>
+        </div>
+        <div
+          ref={srcRef}
+          className="src-body"
+          onClick={handleMarkClick}
+          dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+        />
+      </div>
+
+      {/* RIGHT — Requirements review */}
+      <div className="req-panel">
+        <div className="req-toolbar">
+          <div className="rev-prog">
+            <span style={{fontSize:'.68rem',color:'var(--muted)',whiteSpace:'nowrap'}}>{reviewedCount}/{allReqs.length} reviewed</span>
+            <div className="rev-prog-t"><div className="rev-prog-f" style={{width:`${pct}%`}}/></div>
+            <span style={{fontSize:'.68rem',color:'var(--accent)',whiteSpace:'nowrap'}}>{pct}%</span>
+          </div>
+        </div>
+
+        <div className="req-list">
+          {allReqs.map((req, idx) => (
+            <div
+              key={req.id}
+              ref={el => activeReqRefs.current[idx] = el}
+              className={`rrev ${idx === activeIdx ? 'active' : ''} ${reviewed.has(idx) ? 'reviewed' : ''}`}
+              onClick={() => setActiveIdx(idx)}
+            >
+              <div className="rrev-hdr">
+                <span className={`rtag ${req.type}`}>{req.type}</span>
+                <div style={{flex:1}}>
+                  <div style={{fontFamily:'JetBrains Mono',fontSize:'.58rem',color:'var(--muted)',marginBottom:'2px'}}>{req.pws}</div>
+                </div>
+                <div style={{display:'flex',gap:'4px',alignItems:'center',flexShrink:0}}>
+                  {reviewed.has(idx)
+                    ? <span style={{fontSize:'.75rem',color:'var(--green)'}}>✓</span>
+                    : <span style={{fontSize:'.75rem',color:'var(--muted)'}}>○</span>}
+                </div>
+              </div>
+
+              {idx === activeIdx && (
+                <div className="rrev-body">
+                  <div className="rrev-text"
+                    dangerouslySetInnerHTML={{__html: req.text.replace(/(shall|must|will|should)/gi,'<em>$1</em>')}}
+                  />
+                  <div className="rrev-actions">
+                    <button className="btn bg" style={{fontSize:'.64rem'}} onClick={e=>{e.stopPropagation();goPrev();}} disabled={activeIdx===0}>← Prev</button>
+                    <button className="btn bai" style={{fontSize:'.64rem'}} onClick={e=>{e.stopPropagation();goNext();}}>
+                      {reviewed.has(activeIdx) ? 'Next →' : 'Mark Reviewed →'}
+                    </button>
+                    <span style={{marginLeft:'auto',fontSize:'.64rem',color:'var(--muted)'}}>{idx+1} of {allReqs.length}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Proceed banner */}
+        <div className="proceed-banner">
+          {allReviewed ? (
+            <>
+              <span style={{fontSize:'.8rem',color:'var(--green)',fontWeight:600}}>✓ All requirements reviewed</span>
+              <button className="btn bp btn-lg" style={{marginLeft:'auto'}} onClick={onProceed}>
+                Proceed to Draft Responses →
+              </button>
+            </>
+          ) : (
+            <>
+              <span style={{fontSize:'.76rem',color:'var(--muted)'}}>
+                Review all {allReqs.length - reviewedCount} remaining requirements to proceed
+              </span>
+              <button className="btn bg" style={{marginLeft:'auto',fontSize:'.68rem'}} onClick={onProceed}>
+                Skip Review →
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function UploadScreen({ onUpload, sessions }) {
   const [drag, setDrag] = useState(false);
   const ref = useRef(null);
@@ -691,6 +896,7 @@ function EditableProjName({ name, onChange }) {
 
 function App() {
   const [appState, setAppState]    = useState('upload');
+  const [rawText, setRawText]        = useState('');
   const [sections, dispatch]       = useReducer(sectionsReducer, []);
   const [projectName, setProjName] = useState('');
   const [filename, setFilename]    = useState('');
@@ -749,10 +955,11 @@ function App() {
       setOrg({name:'Victor 12, Inc.',contract:'VTESS TOQR 36C10D22Q0032',context:'Incumbent contractor for 11+ years, SDVOSB, 93% staff retention, CPARS Exceptional in Quality/Schedule/Management, Zendesk PMR dashboards, Agile/Scrum delivery, DHS-certified Section 508 Trusted Testers on staff, 16% Veterans including CEO.'});
       setAppState('processing');
       setTimeout(()=>{
+        setRawText(DEMO_TEXT);
         const reqs=extractRequirements(DEMO_TEXT);
         dispatch({type:'SET',sections:groupRequirements(reqs)});
-        setAppState('workspace'); setActiveTab('overview');
-        toast$(`Demo loaded: ${reqs.length} requirements extracted`,'✓');
+        setAppState('review');
+        toast$(`Demo loaded: ${reqs.length} requirements — review them below`,'✓');
       },3400); return;
     }
     if (!file) return;
@@ -762,9 +969,10 @@ function App() {
     setTimeout(()=>{
       const reqs=extractRequirements(text);
       if (reqs.length===0) { setAppState('upload'); toast$('No requirements found. Ensure the document contains shall/must/will/should language.','⚠'); return; }
+      setRawText(text);
       dispatch({type:'SET',sections:groupRequirements(reqs)});
-      setAppState('workspace'); setActiveTab('overview');
-      toast$(`Extracted ${reqs.length} requirements from ${file.name}`,'✓');
+      setAppState('review');
+      toast$(`Extracted ${reqs.length} requirements — review them below`,'✓');
     },3200);
   };
 
@@ -877,6 +1085,12 @@ function App() {
         )}
 
         {appState==='upload'&&<UploadScreen onUpload={handleUpload} sessions={sessions}/>}
+        {appState==='review'&&<RFPReviewPane
+          rawText={rawText}
+          sections={sections}
+          onProceed={()=>{ setAppState('workspace'); setActiveTab('overview'); toast$('RFP review complete — draft your responses','✓'); }}
+          onBack={()=>setAppState('upload')}
+        />}
         {appState==='workspace'&&activeTab==='overview'&&<Overview sections={sections} projectName={projectName} orgSettings={orgSettings} onOrgChange={(k,v)=>setOrg(p=>({...p,[k]:v}))} onNavigate={setActiveTab}/>}
         {appState==='workspace'&&activeTab==='export'&&<ExportScreen sections={sections} projectName={projectName} orgSettings={orgSettings} onToast={toast$}/>}
         {appState==='workspace'&&activeSec&&<SectionView section={activeSec} dispatch={dispatch} onBatchGenerate={batchGenerate} batchRunning={batchSec===activeSec.id}/>}
