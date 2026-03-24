@@ -498,26 +498,26 @@ function RFPReviewPane({ rawText, sections, onProceed, onBack }) {
   // Build highlighted HTML from raw text
   const highlightedHtml = useMemo(() => {
     if (!rawText) return '<span style="color:var(--muted)">No source text available.</span>';
-    let html = rawText
+    let out = rawText
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
-
-    // Mark each requirement sentence in source
     allReqs.forEach((req, idx) => {
-      const escaped = req.text
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/[.*+?^${}()|[\]\]/g, '\$&');
-      // Try exact match first, then first 60 chars
-      const short = escaped.slice(0, 60).replace(/[.*+?^${}()|[\]\]/g, s => '\' + s);
-      try {
-        const re = new RegExp('(' + escaped + ')', 'g');
-        html = html.replace(re, `<mark data-idx="${idx}" class="${idx === 0 ? 'active' : ''}">$1</mark>`);
-      } catch {
-        // skip if regex fails
-      }
+      // Escape the requirement text for use in HTML, then find it via indexOf
+      const needle = req.text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      const pos = out.indexOf(needle);
+      if (pos === -1) return;
+      const cls = idx === 0 ? 'active' : '';
+      out = out.slice(0, pos)
+        + '<mark data-idx="' + idx + '" class="' + cls + '">'
+        + needle
+        + '</mark>'
+        + out.slice(pos + needle.length);
     });
-    return html;
+    return out;
   }, [rawText, allReqs]);
 
   // Scroll source doc to active requirement
