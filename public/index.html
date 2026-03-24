@@ -182,6 +182,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .src-body::-webkit-scrollbar{width:4px}.src-body::-webkit-scrollbar-thumb{background:rgba(200,169,110,.13);border-radius:2px}
 .src-body mark{background:rgba(200,169,110,.28);color:var(--white);border-radius:2px;padding:1px 2px;cursor:pointer;transition:background .2s}
 .src-body mark.active{background:rgba(200,169,110,.65);color:var(--navy);font-weight:600;box-shadow:0 0 0 2px var(--accent)}
+.src-body mark.done{background:rgba(76,175,122,.3);color:var(--white)}
 /* Req review panel */
 .req-panel{width:420px;flex-shrink:0;display:flex;flex-direction:column;background:rgba(13,27,42,.5)}
 .req-toolbar{display:flex;align-items:center;gap:8px;padding:9px 16px;background:rgba(13,27,42,.7);border-bottom:1px solid var(--border);flex-shrink:0}
@@ -483,79 +484,107 @@ function SectionView({ section, dispatch, onBatchGenerate, batchRunning }) {
 
 
 /* ── RFP REVIEW PANE COMPONENT ───────────────────────────────────────────── */
-function RFPReviewPane({ rawText, sections, onProceed, onBack }) {
+function RFPReviewPane({ rawText, sections, fileRef, onProceed, onBack }) {
   const allReqs = sections.flatMap(s => s.requirements);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [reviewed, setReviewed] = useState(() => new Set());
-  const srcRef = useRef(null);
-  const activeReqRefs = useRef({});
+  const [activeIdx, setActiveIdx]   = useState(0);
+  const [reviewed, setReviewed]     = useState(() => new Set());
+  const [docHtml, setDocHtml]       = useState('');
+  const [docLoading, setDocLoading] = useState(false);
+  const [docType, setDocType]       = useState('text');
+  const srcRef  = useRef(null);
+  const reqRefs = useRef({});
 
-  const activeReq = allReqs[activeIdx] || null;
-  const reviewedCount = reviewed.size;
-  const allReviewed = reviewedCount === allReqs.length;
-  const pct = Math.round((reviewedCount / Math.max(allReqs.length, 1)) * 100);
+  const activeReq      = allReqs[activeIdx] || null;
+  const reviewedCount  = reviewed.size;
+  const allReviewed    = reviewedCount === allReqs.length;
+  const pct            = Math.round((reviewedCount / Math.max(allReqs.length, 1)) * 100);
 
-  // Build highlighted HTML from raw text
+  // Load rendered doc HTML on mount
+  useEffect(() => {
+    if (!fileRef || !fileRef.current) {
+      // No file ref (demo mode) — build from rawText
+      if (rawText) {
+        const escaped = rawText
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        setDocHtml('<pre style="white-space:pre-wrap;word-break:break-word;line-height:1.8;font-family:inherit;font-size:.82rem">' + escaped + '</pre>');
+        setDocType('text');
+      }
+      return;
+    }
+    const file = fileRef.current;
+    setDocLoading(true);
+    const reader = new FileReader();
+    reader.onload = async e => {
+      const b64arr = new Uint8Array(e.target.result);
+      const CHUNK  = 8192; let b64 = '';
+      for (let i = 0; i < b64arr.length; i += CHUNK)
+        b64 += String.fromCharCode(...b64arr.subarray(i, Math.min(i + CHUNK, b64arr.length)));
+      b64 = btoa(b64);
+      try {
+        const r = await fetch('/api/render-doc', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: file.name, data: b64, mime: file.type }),
+        });
+        if (r.ok) {
+          const d = await r.json();
+          setDocHtml(d.html || '');
+          setDocType(d.type || 'text');
+        } else {
+          setDocHtml('<p style="color:#f09090">Could not render document.</p>');
+        }
+      } catch {
+        setDocHtml('<p style="color:#f09090">Server unreachable — showing plain text below.</p><pre style="white-space:pre-wrap;line-height:1.7;font-size:.8rem">' + rawText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</pre>');
+      } finally {
+        setDocLoading(false);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }, []);
+
+  // After doc loads, highlight requirement sentences
   const highlightedHtml = useMemo(() => {
-    if (!rawText) return '<span style="color:var(--muted)">No source text available.</span>';
-    let out = rawText
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+    if (!docHtml) return docHtml;
+    let out = docHtml;
     allReqs.forEach((req, idx) => {
-      // Escape the requirement text for use in HTML, then find it via indexOf
       const needle = req.text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const pos = out.indexOf(needle);
       if (pos === -1) return;
-      const cls = idx === 0 ? 'active' : '';
+      const cls = idx === activeIdx ? 'active' : (reviewed.has(idx) ? 'done' : '');
       out = out.slice(0, pos)
         + '<mark data-idx="' + idx + '" class="' + cls + '">'
-        + needle
-        + '</mark>'
+        + needle + '</mark>'
         + out.slice(pos + needle.length);
     });
     return out;
-  }, [rawText, allReqs]);
+  }, [docHtml, activeIdx, reviewed]);
 
-  // Scroll source doc to active requirement
+  // Scroll source to active mark
   useEffect(() => {
     if (!srcRef.current) return;
-    // Update active class on all marks
-    const marks = srcRef.current.querySelectorAll('mark');
-    marks.forEach(m => {
-      const idx = parseInt(m.getAttribute('data-idx'));
-      m.className = idx === activeIdx ? 'active' : '';
+    srcRef.current.querySelectorAll('mark').forEach(m => {
+      const i = parseInt(m.getAttribute('data-idx'));
+      m.className = i === activeIdx ? 'active' : (reviewed.has(i) ? 'done' : '');
     });
-    // Scroll active mark into view
-    const activeMark = srcRef.current.querySelector(`mark[data-idx="${activeIdx}"]`);
-    if (activeMark) {
-      activeMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    const activeMark = srcRef.current.querySelector('mark[data-idx="' + activeIdx + '"]');
+    if (activeMark) activeMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [activeIdx, highlightedHtml]);
 
   // Scroll req card into view
   useEffect(() => {
-    const el = activeReqRefs.current[activeIdx];
+    const el = reqRefs.current[activeIdx];
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [activeIdx]);
 
-  const markReviewed = (idx) => {
-    setReviewed(prev => new Set([...prev, idx]));
-  };
+  const markReviewed = idx => setReviewed(prev => new Set([...prev, idx]));
 
   const goNext = () => {
     markReviewed(activeIdx);
     if (activeIdx < allReqs.length - 1) setActiveIdx(activeIdx + 1);
   };
+  const goPrev = () => { if (activeIdx > 0) setActiveIdx(activeIdx - 1); };
 
-  const goPrev = () => {
-    if (activeIdx > 0) setActiveIdx(activeIdx - 1);
-  };
-
-  const handleMarkClick = (e) => {
+  const handleSrcClick = e => {
     const mark = e.target.closest('mark');
     if (!mark) return;
     const idx = parseInt(mark.getAttribute('data-idx'));
@@ -564,64 +593,73 @@ function RFPReviewPane({ rawText, sections, onProceed, onBack }) {
 
   return (
     <div className="review-wrap">
-      {/* LEFT — Source document */}
+
+      {/* LEFT — Original document rendered */}
       <div className="src-panel">
         <div className="src-toolbar">
-          <span className="src-title">📄 Source Document</span>
-          <span style={{fontSize:'.68rem',color:'var(--muted)',marginLeft:'8px'}}>
-            {allReqs.length} requirements highlighted
+          <span className="src-title">📄 Original Document</span>
+          <span style={{fontSize:'.68rem',color:'var(--muted)',marginLeft:'6px'}}>
+            {docType === 'docx' ? 'Word document' : docType === 'pdf' ? 'PDF' : 'Plain text'}
+            {' · '}{allReqs.length} requirements highlighted
           </span>
-          <button className="btn bg" style={{marginLeft:'auto',fontSize:'.68rem'}} onClick={onBack}>↩ New RFP</button>
+          <span style={{fontSize:'.66rem',color:'var(--muted)',marginLeft:'auto',marginRight:'8px'}}>
+            <span style={{background:'rgba(200,169,110,.28)',borderRadius:'2px',padding:'1px 5px',color:'var(--white)',fontSize:'.6rem'}}>gold</span> = requirement
+            <span style={{background:'rgba(76,175,122,.3)',borderRadius:'2px',padding:'1px 5px',color:'var(--white)',fontSize:'.6rem',marginLeft:'5px'}}>green</span> = reviewed
+          </span>
+          <button className="btn bg" style={{fontSize:'.67rem',flexShrink:0}} onClick={onBack}>↩ New RFP</button>
         </div>
-        <div
-          ref={srcRef}
-          className="src-body"
-          onClick={handleMarkClick}
-          dangerouslySetInnerHTML={{ __html: highlightedHtml }}
-        />
+        <div ref={srcRef} className="src-body" onClick={handleSrcClick}>
+          {docLoading
+            ? <div style={{padding:'32px',textAlign:'center',color:'var(--muted)'}}>
+                <div className="spin" style={{fontSize:'1.4rem',display:'block',marginBottom:'8px'}}>⟳</div>
+                Rendering document…
+              </div>
+            : <div dangerouslySetInnerHTML={{ __html: highlightedHtml || '<span style="color:var(--muted)">Loading…</span>' }}/>
+          }
+        </div>
       </div>
 
-      {/* RIGHT — Requirements review */}
+      {/* RIGHT — Requirements list */}
       <div className="req-panel">
         <div className="req-toolbar">
           <div className="rev-prog">
-            <span style={{fontSize:'.68rem',color:'var(--muted)',whiteSpace:'nowrap'}}>{reviewedCount}/{allReqs.length} reviewed</span>
+            <span style={{fontSize:'.67rem',color:'var(--muted)',whiteSpace:'nowrap'}}>{reviewedCount}/{allReqs.length}</span>
             <div className="rev-prog-t"><div className="rev-prog-f" style={{width:`${pct}%`}}/></div>
-            <span style={{fontSize:'.68rem',color:'var(--accent)',whiteSpace:'nowrap'}}>{pct}%</span>
+            <span style={{fontSize:'.67rem',color:'var(--accent)',whiteSpace:'nowrap'}}>{pct}% reviewed</span>
           </div>
         </div>
 
         <div className="req-list">
           {allReqs.map((req, idx) => (
-            <div
-              key={req.id}
-              ref={el => activeReqRefs.current[idx] = el}
+            <div key={req.id}
+              ref={el => reqRefs.current[idx] = el}
               className={`rrev ${idx === activeIdx ? 'active' : ''} ${reviewed.has(idx) ? 'reviewed' : ''}`}
-              onClick={() => setActiveIdx(idx)}
-            >
+              onClick={() => setActiveIdx(idx)}>
               <div className="rrev-hdr">
                 <span className={`rtag ${req.type}`}>{req.type}</span>
-                <div style={{flex:1}}>
-                  <div style={{fontFamily:'JetBrains Mono',fontSize:'.58rem',color:'var(--muted)',marginBottom:'2px'}}>{req.pws}</div>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{fontFamily:'JetBrains Mono',fontSize:'.58rem',color:'var(--muted)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{req.pws}</div>
+                  {idx !== activeIdx && (
+                    <div style={{fontSize:'.72rem',color:'rgba(242,237,228,.55)',marginTop:'2px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{req.text.slice(0, 60)}…</div>
+                  )}
                 </div>
-                <div style={{display:'flex',gap:'4px',alignItems:'center',flexShrink:0}}>
-                  {reviewed.has(idx)
-                    ? <span style={{fontSize:'.75rem',color:'var(--green)'}}>✓</span>
-                    : <span style={{fontSize:'.75rem',color:'var(--muted)'}}>○</span>}
-                </div>
+                <span style={{fontSize:'.8rem',flexShrink:0,marginLeft:'4px'}}>{reviewed.has(idx) ? '✅' : '○'}</span>
               </div>
 
               {idx === activeIdx && (
                 <div className="rrev-body">
                   <div className="rrev-text"
-                    dangerouslySetInnerHTML={{__html: req.text.replace(/(shall|must|will|should)/gi,'<em>$1</em>')}}
+                    dangerouslySetInnerHTML={{__html: req.text.replace(/\b(shall|must|will|should)\b/gi, '<em>$1</em>')}}
                   />
+                  <div style={{fontSize:'.65rem',color:'var(--muted)',marginTop:'4px',fontFamily:'JetBrains Mono'}}>
+                    Section: {sections.find(s => s.requirements.some(r => r.id === req.id))?.title || '—'}
+                  </div>
                   <div className="rrev-actions">
-                    <button className="btn bg" style={{fontSize:'.64rem'}} onClick={e=>{e.stopPropagation();goPrev();}} disabled={activeIdx===0}>← Prev</button>
-                    <button className="btn bai" style={{fontSize:'.64rem'}} onClick={e=>{e.stopPropagation();goNext();}}>
+                    <button className="btn bg" style={{fontSize:'.64rem'}} disabled={activeIdx === 0} onClick={e => { e.stopPropagation(); goPrev(); }}>← Prev</button>
+                    <button className="btn bai" style={{fontSize:'.64rem'}} onClick={e => { e.stopPropagation(); goNext(); }}>
                       {reviewed.has(activeIdx) ? 'Next →' : 'Mark Reviewed →'}
                     </button>
-                    <span style={{marginLeft:'auto',fontSize:'.64rem',color:'var(--muted)'}}>{idx+1} of {allReqs.length}</span>
+                    <span style={{marginLeft:'auto',fontSize:'.63rem',color:'var(--muted)'}}>{idx + 1} / {allReqs.length}</span>
                   </div>
                 </div>
               )}
@@ -629,23 +667,18 @@ function RFPReviewPane({ rawText, sections, onProceed, onBack }) {
           ))}
         </div>
 
-        {/* Proceed banner */}
         <div className="proceed-banner">
           {allReviewed ? (
             <>
-              <span style={{fontSize:'.8rem',color:'var(--green)',fontWeight:600}}>✓ All requirements reviewed</span>
-              <button className="btn bp btn-lg" style={{marginLeft:'auto'}} onClick={onProceed}>
-                Proceed to Draft Responses →
-              </button>
+              <span style={{fontSize:'.79rem',color:'var(--green)',fontWeight:600}}>✓ All {allReqs.length} requirements reviewed</span>
+              <button className="btn bp btn-lg" style={{marginLeft:'auto'}} onClick={onProceed}>Draft Responses →</button>
             </>
           ) : (
             <>
-              <span style={{fontSize:'.76rem',color:'var(--muted)'}}>
-                Review all {allReqs.length - reviewedCount} remaining requirements to proceed
+              <span style={{fontSize:'.74rem',color:'var(--muted)',lineHeight:1.4}}>
+                {allReqs.length - reviewedCount} remaining
               </span>
-              <button className="btn bg" style={{marginLeft:'auto',fontSize:'.68rem'}} onClick={onProceed}>
-                Skip Review →
-              </button>
+              <button className="btn bg" style={{marginLeft:'auto',fontSize:'.67rem'}} onClick={onProceed}>Skip Review →</button>
             </>
           )}
         </div>
@@ -897,6 +930,7 @@ function EditableProjName({ name, onChange }) {
 function App() {
   const [appState, setAppState]    = useState('upload');
   const [rawText, setRawText]        = useState('');
+  const fileRef = useRef(null);
   const [sections, dispatch]       = useReducer(sectionsReducer, []);
   const [projectName, setProjName] = useState('');
   const [filename, setFilename]    = useState('');
@@ -951,6 +985,7 @@ function App() {
       toast$(`Restored: ${sessionData.projectName}`,'📋'); return;
     }
     if (mode==='demo') {
+      fileRef.current = null;
       setFilename('VTESS_PWS_Demo.txt'); setProjName('VBA Training Enterprise-wide Solutions and Support (VTESS)');
       setOrg({name:'Victor 12, Inc.',contract:'VTESS TOQR 36C10D22Q0032',context:'Incumbent contractor for 11+ years, SDVOSB, 93% staff retention, CPARS Exceptional in Quality/Schedule/Management, Zendesk PMR dashboards, Agile/Scrum delivery, DHS-certified Section 508 Trusted Testers on staff, 16% Veterans including CEO.'});
       setAppState('processing');
@@ -963,6 +998,7 @@ function App() {
       },3400); return;
     }
     if (!file) return;
+    fileRef.current = file;
     setFilename(file.name); setProjName(file.name.replace(/\.(txt|pdf|docx|doc)$/i,'').replace(/[_\-]+/g,' ').trim());
     setAppState('processing');
     const text=await readFileText(file);
@@ -1087,6 +1123,7 @@ function App() {
         {appState==='upload'&&<UploadScreen onUpload={handleUpload} sessions={sessions}/>}
         {appState==='review'&&<RFPReviewPane
           rawText={rawText}
+          fileRef={fileRef}
           sections={sections}
           onProceed={()=>{ setAppState('workspace'); setActiveTab('overview'); toast$('RFP review complete — draft your responses','✓'); }}
           onBack={()=>setAppState('upload')}
