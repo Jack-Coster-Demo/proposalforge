@@ -473,7 +473,7 @@ function secReducer(state,action){
 }
 
 /* ── AUTH SCREEN ───────────────────────────────────────────────────────── */
-function AuthScreen({onAuth}){
+function AuthScreen({onAuth,onDemo}){
   const[tab,setTab]=useState('signin');
   const[email,setEmail]=useState('');const[pass,setPass]=useState('');const[name,setName]=useState('');
   const[loading,setLoading]=useState(false);const[err,setErr]=useState('');const[msg,setMsg]=useState('');
@@ -486,7 +486,7 @@ function AuthScreen({onAuth}){
     }catch(e){setErr(e.message||'Something went wrong');}finally{setLoading(false);}
   };
   return(
-    <div className="auth-wrap">
+    <div className="auth-wrap" style={{flexDirection:'column',gap:'0',alignItems:'center',justifyContent:'center'}}>
       <div className="auth-card">
         <div className="auth-logo">Proposal<b>Forge</b></div>
         <div className="auth-sub">RFP Intelligence Platform · v5</div>
@@ -502,6 +502,15 @@ function AuthScreen({onAuth}){
         </button>
         {tab==='signin'&&<div className="alink" onClick={()=>{setTab('forgot');setErr('');setMsg('');}}>Forgot password? <span>Reset it</span></div>}
         {tab==='forgot'&&<div className="alink" onClick={()=>{setTab('signin');setErr('');setMsg('');}}>← <span>Back to sign in</span></div>}
+        <div style={{margin:'16px -8px -8px',padding:'16px 8px 0',borderTop:'1px solid var(--border)',textAlign:'center'}}>
+          <div style={{fontSize:'.7rem',color:'var(--muted)',marginBottom:'10px'}}>Want to explore first?</div>
+          <button className="btn bbl" style={{width:'100%',justifyContent:'center',padding:'9px',fontSize:'.79rem',borderRadius:'6px'}} onClick={onDemo}>
+            ⚡ Try Demo — GSA OASIS+ RFP
+          </button>
+          <div style={{fontSize:'.65rem',color:'var(--muted)',marginTop:'7px',lineHeight:1.4}}>
+            Live demo using a real publicly available GSA federal solicitation.<br/>No account required.
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -540,7 +549,7 @@ function Dashboard({sessions,onOpen,onNew,onDemo}){
           <div className="dash-sub">Select a project to continue working or start a new one.</div>
         </div>
         <div style={{marginLeft:'auto',display:'flex',gap:'8px'}}>
-          <button className="btn bbl btn-lg" onClick={onDemo}>⚡ Load VTESS Demo</button>
+          <button className="btn bbl btn-lg" onClick={onDemo}>⚡ Try Demo (GSA OASIS+)</button>
           <button className="btn bp btn-lg" onClick={onNew}>+ New Project</button>
         </div>
       </div>
@@ -1274,23 +1283,55 @@ function Section4Builder({sections,projectName,orgSettings}){
 }
 
 /* ── MAIN APP ──────────────────────────────────────────────────────────── */
-const DEMO_TEXT=`5.1 Program Management and Reporting
-The Contractor shall provide comprehensive program management services. The Contractor must submit a Project Management Plan within 30 days of contract award. The Contractor shall provide monthly Program Management Reviews to the COR. The Contractor will update the PMP whenever significant scope changes occur. The Contractor must maintain an Integrated Master Schedule that tracks all deliverables and milestones. The Contractor shall submit weekly status reports detailing task completion, risks, and upcoming activities.
+const DEMO_TEXT=`SOLICITATION: GSA OASIS+ Professional Services
+Solicitation Reference: GSA OASIS+ Program (SAM.gov)
+NAICS: 541511, 541512, 541611, 541690 — Professional Services
 
-5.2 Training Infrastructure
-The Contractor shall maintain continuous availability of all training applications and infrastructure. The Contractor must respond to all Tier 1 support requests within 4 hours of submission. The Contractor shall document all support processes in Standard Operating Procedures. The Contractor will provide weekly and monthly performance reports. The Contractor must achieve a minimum of 99.5 percent system uptime across all supported applications.
+SECTION B — SUPPLIES OR SERVICES AND PRICES
 
-5.2.4 Application Development
-The Contractor shall perform development and modification of training applications using Agile methodologies. The Contractor must comply with all VA security policies and FISMA standards. The Contractor will deliver functional updates within 1-month Sprint cycles. The Contractor shall maintain Section 508 compliance across all digital deliverables.
+B.1 Program Overview
+This solicitation is issued by the General Services Administration (GSA) for the OASIS+ Indefinite Delivery, Indefinite Quantity (IDIQ) contract. The Contractor shall provide integrated professional services including management consulting, program management, engineering, scientific, and financial management services across the Federal Government.
 
-5.3 Training Support and Delivery
-The Contractor shall provide all services necessary to support instructor-led web-based training events. The Contractor must assign qualified Course Advocates to every scheduled training session. The Contractor will maintain a rolling 90-day schedule of training events.
+B.2 Performance Work Statement
 
-5.3.2 Learning Management System Support
-The Contractor shall administer the VA Talent Management System for all Service Lines. The Contractor must create and maintain all training items and curricula. The Contractor will provide Help Desk support to Training Managers across all regional offices. The Contractor shall resolve all LMS support tickets within 24 hours of submission.
+B.2.1 General Requirements
+The Contractor shall maintain the capability to perform all work described in this Performance Work Statement throughout the entire period of performance. The Contractor must designate a Program Manager who shall serve as the primary point of contact for all contract administration matters. The Contractor shall ensure all personnel assigned to task orders meet the minimum qualifications specified in each task order solicitation. The Contractor will report all task order awards in the Contract Payment Reporting Module within 30 days of award. The Contractor must comply with all applicable Federal Acquisition Regulation clauses incorporated by reference into this contract.
 
-7.2 Quality Assurance
-The Contractor shall maintain a Quality Management System consistent with ISO 9001 principles. The Contractor must perform formal QA reviews on all deliverables prior to Government submission. The Contractor will track and report quality metrics. The Contractor shall achieve a minimum CSAT score of 4.0 out of 5.0.`;
+B.2.2 Program Management and Oversight
+The Contractor shall establish and maintain a Program Management Office that provides oversight of all task order performance. The Contractor must submit a Master Contract Management Plan within 60 days of contract award describing the approach to contract administration, quality assurance, and subcontractor management. The Contractor shall maintain an acceptable accounting system that permits timely development of all required financial reporting. The Contractor will provide quarterly performance reports covering cost, schedule, and quality metrics across all active task orders. The Contractor must implement corrective action within 30 days of receiving notice of any performance deficiency from the Contracting Officer.
+
+B.2.3 Quality Assurance and Performance Standards
+The Contractor shall implement a Quality Management System consistent with industry best practices for professional services. The Contractor must conduct internal quality reviews on all deliverables prior to Government submission and maintain documentation of all quality review activities. The Contractor shall achieve and maintain performance ratings of Satisfactory or higher across all evaluated performance dimensions on each task order. The Contractor will track and report on quality metrics including on-time delivery rates, customer satisfaction scores, and defect rates quarterly. The Contractor must remediate any identified performance deficiencies within the timeframes established by the Contracting Officer Representative.
+
+B.2.4 Information Technology and Cybersecurity
+The Contractor shall comply with all applicable Federal Information Security Management Act requirements for any information technology systems used to support task order performance. The Contractor must ensure all personnel with access to Government information systems hold appropriate security clearances and complete required annual cybersecurity training. The Contractor will implement and maintain a System Security Plan for any Contractor-operated systems that process, store, or transmit Federal information. The Contractor shall report all cybersecurity incidents to the appropriate Government officials within one hour of discovery in accordance with Federal incident reporting requirements. The Contractor must cooperate fully with any Government-directed cybersecurity assessments or audits.
+
+B.2.5 Subcontractor Management
+The Contractor shall maintain written subcontract agreements with all subcontractors performing work and ensure subcontractors comply with all applicable contract requirements. The Contractor must obtain Contracting Officer approval before substituting any subcontractor identified in the proposal or replacing any Key Personnel. The Contractor will flow down all applicable FAR clauses to subcontractors at every tier. The Contractor shall not exceed the subcontracting limitations established in FAR 52.219-14 for small business set-aside task orders. The Contractor must submit subcontractor performance evaluations to the Contracting Officer on an annual basis.
+
+B.3 Staffing Requirements
+
+B.3.1 Key Personnel
+The Contractor shall designate Key Personnel for each task order as specified in the individual solicitation. Key Personnel must meet the minimum qualification requirements in the applicable labor category descriptions. The Contractor will provide resumes and letters of commitment for all proposed Key Personnel as part of each task order proposal. The Contractor must obtain written approval from the Contracting Officer before replacing any Key Personnel during task order performance. The Contractor shall ensure Key Personnel are available to begin performance on the task order start date without exception.
+
+B.3.2 Labor Categories and Qualifications
+The Contractor shall ensure all labor categories proposed align with the Standard Occupational Classification system identified in the OASIS+ Master Contract. The Contractor must maintain documentation demonstrating all personnel meet minimum education, experience, and certification requirements for their assigned labor categories. The Contractor will provide training and professional development opportunities to ensure personnel maintain current skills and certifications. The Contractor shall make personnel records available to the Government upon request for verification of qualifications.
+
+B.4 Reporting and Deliverables
+
+B.4.1 Contract Reporting Requirements
+The Contractor shall submit monthly status reports to the Contracting Officer Representative no later than the 10th business day of each month covering preceding month activities. The Contractor must report all new task order awards in the Contract Payment Reporting Module within 30 calendar days of the task order award date. The Contractor will remit all Contract Access Fees collected from ordering agencies to GSA on a quarterly basis. The Contractor shall maintain complete and accurate records supporting all invoices submitted for payment for a minimum of three years after final payment.
+
+B.4.2 Small Business Subcontracting
+The Contractor shall submit a Small Business Subcontracting Plan as required by FAR 52.219-9 if the Contractor is other than a small business. The Contractor must submit Individual Subcontract Reports through the Electronic Subcontracting Reporting System on a semi-annual basis. The Contractor will make good faith efforts to meet or exceed the small business subcontracting goals established in the approved plan. The Contractor shall track and document all subcontracting activity to support accurate reporting.
+
+C. CONTRACT TERMS AND CONDITIONS
+
+C.1 Period of Performance
+The base period of performance shall be five years from the date of the Notice to Proceed. The Government shall have the option to extend the contract for one additional five-year option period. The Contractor must continue performance during any transition period and cooperate fully with any successor contractor designated by the Government.
+
+C.2 Security Requirements
+The Contractor shall ensure all personnel assigned to work requiring access to classified or sensitive Government information possess and maintain required security clearances throughout the period of performance. The Contractor must immediately notify the Contracting Officer if any personnel lose their security clearance or become ineligible for access to Government facilities or systems. The Contractor will comply with all applicable agency-specific security requirements specified in individual task order solicitations. The Contractor shall conduct background checks on all proposed personnel prior to assignment in accordance with applicable Federal and agency requirements.`;
 
 function App(){
   const[user,setUser]=useState(null);const[authLoading,setAuthLoad]=useState(true);
@@ -1343,12 +1384,12 @@ function App(){
   },[]);
 
   const loadDemo=useCallback(()=>{
-    setProjName('VBA Training Enterprise-wide Solutions and Support (VTESS)');
-    setFilename('VTESS_Solicitation_36C10D22Q0032.docx');
+    setProjName('GSA OASIS+ Professional Services');
+    setFilename('GSA_OASIS_Plus_Solicitation.txt');
     setRawText(DEMO_TEXT);fileRef.current=null;
     dispatch({type:'SET',sections:groupRequirements(extractRequirements(DEMO_TEXT))});
     setActiveSection(1);setView('project');
-    toast$('Demo loaded — VTESS solicitation with '+extractRequirements(DEMO_TEXT).length+' requirements','⚡');
+    toast$('Demo loaded — GSA OASIS+ Professional Services · '+extractRequirements(DEMO_TEXT).length+' requirements extracted','⚡');
   },[]);
 
   const handleUpload=useCallback(async file=>{
@@ -1388,7 +1429,7 @@ function App(){
   if(!user) return(
     <div style={{display:'flex',flexDirection:'column',height:'100%'}}>
       <div className="tb"><div className="logo">Proposal<b>Forge</b><sup>v5</sup></div></div>
-      <AuthScreen onAuth={u=>setUser(u)}/>
+      <AuthScreen onAuth={u=>setUser(u)} onDemo={()=>{loadDemo();setUser({id:'demo',email:'demo@proposalforge.app',user_metadata:{full_name:'Demo User'}});}} />
     </div>
   );
 
