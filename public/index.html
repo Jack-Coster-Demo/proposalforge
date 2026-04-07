@@ -435,6 +435,17 @@ body{font-family:'Roboto',sans-serif;background:var(--md-background);color:var(-
 .ll{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--md-primary);margin-bottom:2px}
 .lt{font-size:.76rem;color:var(--md-on-surface-variant);line-height:1.42}
 
+/* ── CONFIRM DIALOG ── */
+.confirm-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;animation:sU .15s ease}
+.confirm-card{background:#fff;border-radius:20px;padding:24px 28px;width:100%;max-width:380px;box-shadow:var(--md-shadow-3)}
+.confirm-icon{width:44px;height:44px;border-radius:50%;background:var(--md-error-container);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:14px}
+.confirm-title{font-size:1rem;font-weight:700;color:var(--md-on-surface);margin-bottom:6px;font-family:'Roboto Slab',serif}
+.confirm-body{font-size:.82rem;color:var(--md-on-surface-variant);line-height:1.55;margin-bottom:20px}
+.confirm-actions{display:flex;gap:10px;justify-content:flex-end}
+/* Delete button on project card */
+.proj-del{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--md-surface-1);border:1px solid var(--md-outline-variant);display:flex;align-items:center;justify-content:center;font-size:.75rem;cursor:pointer;transition:all .15s;color:var(--md-on-surface-variant)}
+.proj-del:hover{background:var(--md-error-container);border-color:var(--md-error);color:var(--md-error)}
+
 /* ── TOAST ── */
 .toast{position:fixed;bottom:20px;right:20px;z-index:400;background:var(--md-on-surface);color:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:flex-start;gap:8px;font-size:.8rem;box-shadow:var(--md-shadow-3);animation:sU .2s ease;max-width:360px;line-height:1.4}
 @keyframes sU{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
@@ -665,7 +676,9 @@ function ProfileBtn({user,onSignOut,onDash}){
 }
 
 /* ── PROJECTS DASHBOARD ────────────────────────────────────────────────── */
-function Dashboard({sessions,onOpen,onNew,onDemo}){
+function Dashboard({sessions,onOpen,onNew,onDemo,onDelete}){
+  const[confirmId,setConfirmId]=useState(null);
+  const confirmSession=sessions.find(s=>s.id===confirmId);
   const fmtDate=d=>{try{return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}catch{return d;}};
   return(
     <div className="dash">
@@ -685,8 +698,10 @@ function Dashboard({sessions,onOpen,onNew,onDemo}){
           const approved=s.sections?.flatMap(sec=>sec.requirements||[]).filter(r=>r.status==='approved').length||0;
           const pct=Math.round((approved/Math.max(total,1))*100);
           return(
-            <div key={s.id} className="proj-card" onClick={()=>onOpen(s)}>
-              <div className="proj-name">{s.projectName}</div>
+            <div key={s.id} className="proj-card" style={{position:'relative'}} onClick={()=>onOpen(s)}>
+              <button className="proj-del" title="Delete project"
+                onClick={e=>{e.stopPropagation();setConfirmId(s.id);}}>🗑</button>
+              <div className="proj-name" style={{paddingRight:'32px'}}>{s.projectName}</div>
               <div className="proj-file">{s.filename||'No file'}</div>
               <div className="proj-meta">
                 <span className="proj-tag">{s.reqCount||total} requirements</span>
@@ -700,10 +715,27 @@ function Dashboard({sessions,onOpen,onNew,onDemo}){
         })}
         <div className="proj-card new" onClick={onNew}>
           <span style={{fontSize:'1.8rem'}}>📄</span>
-          <span style={{fontSize:'.82rem',fontWeight:600,color:'var(--accent)'}}>New Project</span>
-          <span style={{fontSize:'.72rem',color:'var(--muted)'}}>Upload an RFP to start</span>
+          <span style={{fontSize:'.82rem',fontWeight:600,color:'var(--md-primary)'}}>New Project</span>
+          <span style={{fontSize:'.72rem',color:'var(--md-on-surface-variant)'}}>Upload an RFP to start</span>
         </div>
       </div>
+
+      {/* Inline confirm dialog */}
+      {confirmId&&(
+        <div className="confirm-overlay" onClick={()=>setConfirmId(null)}>
+          <div className="confirm-card" onClick={e=>e.stopPropagation()}>
+            <div className="confirm-icon">🗑</div>
+            <div className="confirm-title">Delete Project?</div>
+            <div className="confirm-body">
+              <strong>{confirmSession?.projectName}</strong> will be permanently removed from your saved projects. This cannot be undone.
+            </div>
+            <div className="confirm-actions">
+              <button className="btn bg" onClick={()=>setConfirmId(null)}>Cancel</button>
+              <button className="btn bd" onClick={()=>{onDelete(confirmId);setConfirmId(null);}}>Delete Project</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1715,6 +1747,7 @@ function App(){
   const[rawText,setRawText]=useState('');
   const[activeSection,setActiveSection]=useState(0); // 0=home 1|2|3|4
   const[assets,setAssets]=useState([]); // uploaded supporting docs
+  const[confirmDelete,setConfirmDelete]=useState(false);
   const[toast,setToast]=useState(null);
   const[serverOk,setServerOk]=useState(null);
   const[sessions,setSessions]=useState(loadSessions);
@@ -1830,6 +1863,7 @@ function App(){
               📎 Update Doc
               <input type="file" accept=".txt,.pdf,.docx,.doc" style={{display:'none'}} onChange={e=>{const f=e.target.files[0];if(f)handleUpload(f);e.target.value='';}}/>
             </label>
+            <button className="btn bd" style={{fontSize:'.69rem'}} title="Delete this project" onClick={()=>setConfirmDelete(true)}>🗑 Delete</button>
           </>}
           {view==='project'&&total>0&&<><span className="badge bg-a">{approved}/{total} approved</span><span style={{fontSize:'.71rem',color:'var(--muted)'}}>{pct}%</span></>}
           <ProfileBtn user={user} onSignOut={()=>{supa.auth.signOut();setView('dash');}} onDash={()=>setView('dash')}/>
@@ -1856,7 +1890,7 @@ function App(){
 
       {/* BODY */}
       <div className="body">
-        {view==='dash'&&<Dashboard sessions={sessions} onOpen={openSession} onNew={()=>setView('upload')} onDemo={loadDemo}/>}
+        {view==='dash'&&<Dashboard sessions={sessions} onOpen={openSession} onNew={()=>setView('upload')} onDemo={loadDemo} onDelete={id=>{const updated=sessions.filter(s=>s.id!==id);setSessions(updated);saveSessions(updated);toast$('Project deleted','🗑');}}/>}
         {view==='upload'&&<UploadScreen onUpload={handleUpload}/>}
         {view==='project'&&activeSection===0&&<ProjectHome sections={sections} projectName={projectName} orgSettings={orgSettings} onOrgChange={(k,v)=>setOrg(p=>({...p,[k]:v}))} onNavigate={setActiveSection} assets={assets} onAddAsset={a=>setAssets(p=>[...p,a])} onRemoveAsset={id=>setAssets(p=>p.filter(x=>x.id!==id))}/>}
         {view==='project'&&activeSection===1&&<Section1RFP sections={sections} rawText={rawText} fileRef={fileRef} allReqs={allReqs} onUpdateReq={updateReqRelevance}/>}
@@ -1866,6 +1900,30 @@ function App(){
       </div>
 
       {view==='processing'&&<ProcessingModal filename={filename}/>}
+
+      {/* Delete project confirm — from inside editor */}
+      {confirmDelete&&(
+        <div className="confirm-overlay" onClick={()=>setConfirmDelete(false)}>
+          <div className="confirm-card" onClick={e=>e.stopPropagation()}>
+            <div className="confirm-icon">🗑</div>
+            <div className="confirm-title">Delete Project?</div>
+            <div className="confirm-body">
+              <strong>{projectName||'This project'}</strong> will be permanently removed from your saved projects. This cannot be undone.
+            </div>
+            <div className="confirm-actions">
+              <button className="btn bg" onClick={()=>setConfirmDelete(false)}>Cancel</button>
+              <button className="btn bd" onClick={()=>{
+                const updated=sessions.filter(s=>s.projectName!==projectName);
+                setSessions(updated);saveSessions(updated);
+                dispatch({type:'SET',sections:[]});
+                setConfirmDelete(false);
+                setView('dash');
+                toast$('Project deleted','🗑');
+              }}>Delete Project</button>
+            </div>
+          </div>
+        </div>
+      )}
       {toast&&<div className="toast"><span className="ti">{toast.icon}</span>{toast.msg}</div>}
     </div>
   );
