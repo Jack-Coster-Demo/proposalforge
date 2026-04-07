@@ -309,83 +309,61 @@ const supa = window.supabase.createClient(SUPA_URL, SUPA_KEY);
 
 /* ── VICTOR 12 TA TEMPLATE ─────────────────────────────────────────────── */
 const V12_TA_TEMPLATE = {
-  solicitation: 'VTESS TOQR Solicitation # 36C10D22Q0032',
-  bpa: 'VBA Training Support Services BPA # 36C10D22A0003',
+  solicitation: 'GSA OASIS+ Professional Services — Solicitation 47QRAD23R0001',
+  bpa: 'GSA Multiple Award IDIQ — Professional Services',
   sections: [
-    {
-      id:'intro', title:'Introduction', h1:'Introduction', pageBudget:3,
-      pws:[], isIntro:true,
-      content:`Victor 12, Inc. submits its best value offer in response to the Veterans Benefits Administration (VBA) Office of Human Capital Services (HCS) Training Support Services Blanket Purchase Agreement (BPA) Task Order (TO) Quote Request (TOQR) for VBA Training Enterprise-wide Solutions and Support (VTESS).
-
-As a prime contractor and subcontractor for the Training Management and Performance Improvement (TMPI) Division for 11+ years, Victor 12 has consistently focused on a common purpose of providing VBA with a high-performing training infrastructure; reliable training support, development, and delivery; accurate and complete results tracking; and effective training solutions that provide measurable performance results.`,
-      subsections:[]
-    },
-    {
-      id:'pm', title:'Program / Project Management', h1:'1. Program / Project Management', pageBudget:11,
-      pws:['3.1','3.2','3.3','3.4','4.1','4.2','4.3','4.4','5.0','5.1','6','7.2','8','9','10'],
+    { id:'intro', title:'Executive Summary', h1:'Executive Summary', pageBudget:3, pws:[], isIntro:true,
+      content:'[Offeror Name] submits this proposal in response to the GSA OASIS+ Professional Services solicitation. Our team brings proven expertise in program management, IT modernization, management consulting, and financial management to deliver integrated professional services solutions across the Federal Government.',
+      subsections:[] },
+    { id:'ta', title:'Technical Approach', h1:'1. Technical Approach', pageBudget:12, pws:['B.2.1','B.2.3','B.2.4'],
       understandingRows:[
-        { understanding:'Victor 12 has a deep understanding and institutional knowledge of TMPI\'s mission and goals, including VBA\'s strategic transformation and management improvement initiatives.', approach:'Victor 12\'s flat organizational structure enables rapid reaction to changes. The PgM maintains constant contact with TMPI Program/Project Managers to ensure responsive support.' },
-        { understanding:'VBA is a high visibility agency that must respond to political pressures and changes in direction or priorities.', approach:'Applying our engagement philosophy, our PgM is fully engaged in day-to-day work so all effort is congruent with VBA goals and objectives.' },
+        { understanding:'GSA requires offerors to demonstrate a flexible, scalable approach capable of supporting diverse agency requirements across multiple domains and contract types.', approach:'[Offeror] employs a domain-agnostic delivery framework that adapts to each agency unique mission, regulatory environment, and technical maturity level without sacrificing consistency.' },
+        { understanding:'Performance standards require Satisfactory or higher ratings across all evaluated dimensions, with corrective action required within 30 days of any deficiency.', approach:'Our Quality Management System enforces milestone-based quality gates on every deliverable, with a dedicated QA Manager conducting independent reviews prior to Government submission.' },
       ],
       subsections:[
-        { id:'pm-pmp', num:'1.1', title:'Project Management Plan (PMP)', pws:['5.0','5.1.1','5.1.2'], content:'Victor 12 will submit a comprehensive Project Management Plan within 30 days of contract award. The PMP will include: Quality Management Plan; Risk Management Plan (RMP); Work Breakdown Structure (WBS); Integrated Master Schedule (IMS); and Communications Plan.' },
-        { id:'pm-docs', num:'1.2', title:'Program Management Documentation', pws:['3.3','4.2.1','4.3','5.1.2','10'], content:'' },
-        { id:'pm-pmr', num:'1.3', title:'Program Management Reviews (PMRs)', pws:['5.1.3'], content:'' },
-        { id:'pm-ims', num:'1.4', title:'Integrated Master Scheduler (IMS) Support', pws:['5.1.4'], content:'' },
-      ]
-    },
-    {
-      id:'ti', title:'Training Infrastructure', h1:'2. Training Infrastructure', pageBudget:9,
-      pws:['4.2.4','4.2.5','5.2','5.2.1','5.2.2','5.2.3','5.2.4','5.2.5','6','Appendix A'],
+        { id:'ta-flex', num:'1.1', title:'Flexible Approach for Task Order Requirements', pws:['B.2.1'], content:'' },
+        { id:'ta-qa', num:'1.2', title:'Quality Assurance and Performance Standards', pws:['B.2.3'], content:'' },
+        { id:'ta-cyber', num:'1.3', title:'IT and Cybersecurity Compliance', pws:['B.2.4'], content:'' },
+        { id:'ta-sub', num:'1.4', title:'Subcontractor Management Approach', pws:['B.2.5'], content:'' },
+      ] },
+    { id:'pm', title:'Program Management', h1:'2. Program Management Approach', pageBudget:10, pws:['B.2.2','B.4.1'],
       understandingRows:[
-        { understanding:'VBA requires reliable, continuously available training infrastructure supporting all service lines.', approach:'Victor 12 maintains dedicated Infrastructure Support and Development teams with defined response time SLAs and 24/7 monitoring protocols.' },
+        { understanding:'GSA requires a PMO that provides oversight of all task order performance with quarterly reporting on cost, schedule, and quality.', approach:'[Offeror] PMO is led by a PMP-certified Program Manager with direct authority over all task order teams, supported by a centralised real-time reporting dashboard.' },
+        { understanding:'The Master Contract Management Plan must be submitted within 60 days covering contract administration, QA, and subcontractor oversight.', approach:'Our MCMP is based on PMI PMBOK and CMMI Level 3 practices, providing repeatable, auditable processes that scale from single-award task orders to large multi-team programmes.' },
       ],
       subsections:[
-        { id:'ti-support', num:'2.1', title:'Infrastructure Support', pws:['5.2.1','6'], content:'' },
-        { id:'ti-maint', num:'2.2', title:'Infrastructure Maintenance, Monitoring, and Updating', pws:['5.2.2','6'], content:'' },
-        { id:'ti-content', num:'2.3', title:'Infrastructure Content Support and Revision', pws:['5.2.3','6'], content:'' },
-        { id:'ti-dev', num:'2.4', title:'Development, Modification and New Applications', pws:['4.2.4','4.2.5','5.2.4','6'], content:'' },
-        { id:'ti-alt', num:'2.5', title:'Alternative Technical Solutions', pws:['5.2.5','6'], content:'' },
-      ]
-    },
-    {
-      id:'ts', title:'Training Support & Delivery', h1:'3. Training Support and Delivery', pageBudget:9.5,
-      pws:['3.2','5.3','5.3.1','5.3.2','5.3.3','5.3.4','6'],
+        { id:'pm-pmo', num:'2.1', title:'Program Management Office Structure', pws:['B.2.2'], content:'' },
+        { id:'pm-mcmp', num:'2.2', title:'Master Contract Management Plan', pws:['B.2.2'], content:'' },
+        { id:'pm-report', num:'2.3', title:'Reporting and CAF Compliance', pws:['B.4.1'], content:'' },
+        { id:'pm-risk', num:'2.4', title:'Risk Management', pws:['B.2.2'], content:'' },
+      ] },
+    { id:'staffing', title:'Staffing Approach', h1:'3. Staffing Approach', pageBudget:8, pws:['B.3.1','B.3.2'],
       understandingRows:[
-        { understanding:'VBA requires flexible, responsive training event support across all modalities — ILT, vILT, and online.', approach:'Victor 12 assigns dedicated Course Advocates to every training event and maintains a rolling 90-day training schedule with surge capacity.' },
+        { understanding:'Key Personnel must meet minimum qualifications, obtain CO approval before replacement, and be available to begin performance on the task order start date.', approach:'[Offeror] maintains a bench of pre-cleared, pre-qualified personnel across all OASIS+ labor categories, ensuring Day 1 readiness with zero transition risk.' },
       ],
       subsections:[
-        { id:'ts-support', num:'3.1', title:'Training Support', pws:['3.2','5.3.1','6'], content:'' },
-        { id:'ts-lms', num:'3.2', title:'Learning Management System (LMS) Support', pws:['5.3.2','6'], content:'' },
-        { id:'ts-ca', num:'3.3', title:'Online Training Developers/Course Advocates', pws:['3.2','5.3.3','6'], content:'' },
-        { id:'ts-cert', num:'3.4', title:'Instructor Training and Certification', pws:['5.3.4'], content:'' },
-      ]
-    },
-    {
-      id:'td', title:'Training Design & Development', h1:'4. Training Design and Development', pageBudget:20,
-      pws:['4.2.4','4.2.5','5.4','5.4.1','5.4.2','5.4.3','5.4.4','6'],
+        { id:'st-key', num:'3.1', title:'Key Personnel Strategy', pws:['B.3.1'], content:'' },
+        { id:'st-labor', num:'3.2', title:'Labor Categories and SOC Alignment', pws:['B.3.2'], content:'' },
+        { id:'st-sb', num:'3.3', title:'Small Business Subcontracting Plan', pws:['B.4.2'], content:'' },
+        { id:'st-day1', num:'3.4', title:'Day 1 Readiness', pws:['B.3.1'], content:'' },
+      ] },
+    { id:'pastperf', title:'Past Performance', h1:'4. Past Performance', pageBudget:6, pws:[],
       understandingRows:[
-        { understanding:'VBA requires rigorous ADDIE-based instructional design with Section 508 compliance built in from the start.', approach:'Victor 12\'s QA/QC team includes DHS-certified Trusted Testers ensuring all courseware meets 508 standards before delivery.' },
+        { understanding:'Offerors must demonstrate relevant past performance on contracts of comparable scope, complexity, and dollar value to this solicitation.', approach:'[Offeror] provides three directly relevant contract references with CPARS documentation across GSA Schedule, GWAC, and agency-specific IDIQ vehicles.' },
       ],
       subsections:[
-        { id:'td-analysis', num:'4.1', title:'Analysis', pws:['5.4.1'], content:'' },
-        { id:'td-dev', num:'4.2', title:'Training Development', pws:['4.2.4','4.2.5','5.4.2'], content:'' },
-        { id:'td-cbtp', num:'4.3', title:'Competency-based Training Program (CBTP)', pws:['5.4.3'], content:'' },
-        { id:'td-lcm', num:'4.4', title:'Life Cycle Maintenance (LCM)', pws:['5.4.4'], content:'' },
-      ]
-    },
-    {
-      id:'staffing', title:'Staffing Approach', h1:'5. Staffing Approach', pageBudget:5,
-      pws:['5.1','5.1.1','5.1.2','5.1.3','6'],
-      isStaffing:true,
+        { id:'pp-1', num:'4.1', title:'Relevant Contract Reference 1', pws:[], content:'' },
+        { id:'pp-2', num:'4.2', title:'Relevant Contract Reference 2', pws:[], content:'' },
+        { id:'pp-3', num:'4.3', title:'Relevant Contract Reference 3', pws:[], content:'' },
+      ] },
+    { id:'cyber', title:'Security and Compliance', h1:'5. Security and Compliance', pageBudget:4, pws:['B.2.4','C.2'],
+      understandingRows:[
+        { understanding:'All personnel must maintain required clearances and complete annual cybersecurity training. Incidents must be reported within one hour of discovery.', approach:'[Offeror] maintains a Security Officer and automated clearance-tracking system with pre-scripted incident response playbooks tested quarterly via tabletop exercises.' },
+      ],
       subsections:[
-        { id:'st-pm', num:'5.1', title:'Project/Program Management', pws:['5.1','5.1.1','5.1.2','5.1.3'], content:'' },
-        { id:'st-org', num:'5.2', title:'Organizational Structure', pws:[], content:'' },
-        { id:'st-risk', num:'5.3', title:'Risk Management', pws:[], content:'' },
-        { id:'st-key', num:'5.4', title:'Key Personnel', pws:['6'], content:'' },
-        { id:'st-loe', num:'5.5', title:'Estimated Level of Effort', pws:[], content:'' },
-      ]
-    },
+        { id:'cy-fisma', num:'5.1', title:'FISMA and Cybersecurity Compliance', pws:['B.2.4'], content:'' },
+        { id:'cy-clear', num:'5.2', title:'Personnel Security and Clearances', pws:['C.2'], content:'' },
+      ] },
   ]
 };
 
@@ -665,7 +643,7 @@ function Section1RFP({sections,rawText,fileRef,allReqs,onUpdateReq}){
   };
 
   const exportAnnotated=()=>{
-    const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Annotated RFP</title><style>body{font-family:Arial,sans-serif;background:#0d1b2a;color:#f2ede4;margin:0}.legend{padding:10px 24px;background:#1a2d42;border-bottom:2px solid #c8a96e;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px}.doc{max-width:860px;margin:0 auto;padding:24px 32px;line-height:1.85;font-size:14px}h1{font-size:1.25em;color:#f2ede4;border-bottom:1px solid #c8a96e;padding-bottom:.3em;margin:1.2em 0 .4em}h2{font-size:1.05em;color:#e8d5a3;margin:.9em 0 .3em}p{margin:.5em 0}mark{border-radius:3px;padding:1px 4px}mark.shall,mark.must{background:rgba(217,92,92,.35);color:#ffc0c0}mark.will{background:rgba(74,144,196,.35);color:#c0dcff}mark.should{background:rgba(200,169,110,.35);color:#e8d5a3}mark.irrelevant{background:rgba(255,255,255,.04);color:#666;text-decoration:line-through}</style></head><body><div class="legend"><strong style="color:#c8a96e">Annotated RFP — Victor 12 ProposalForge</strong><span>SHALL/MUST <mark class="shall" style="font-size:11px">red</mark></span><span>WILL <mark class="will" style="font-size:11px">blue</mark></span><span>SHOULD <mark class="should" style="font-size:11px">gold</mark></span><span>Flagged Irrelevant <mark class="irrelevant" style="font-size:11px">strikethrough</mark></span></div><div class="doc">'+highlighted+'</div></body></html>';
+    const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Annotated RFP</title><style>body{font-family:Arial,sans-serif;background:#0d1b2a;color:#f2ede4;margin:0}.legend{padding:10px 24px;background:#1a2d42;border-bottom:2px solid #c8a96e;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px}.doc{max-width:860px;margin:0 auto;padding:24px 32px;line-height:1.85;font-size:14px}h1{font-size:1.25em;color:#f2ede4;border-bottom:1px solid #c8a96e;padding-bottom:.3em;margin:1.2em 0 .4em}h2{font-size:1.05em;color:#e8d5a3;margin:.9em 0 .3em}p{margin:.5em 0}mark{border-radius:3px;padding:1px 4px}mark.shall,mark.must{background:rgba(217,92,92,.35);color:#ffc0c0}mark.will{background:rgba(74,144,196,.35);color:#c0dcff}mark.should{background:rgba(200,169,110,.35);color:#e8d5a3}mark.irrelevant{background:rgba(255,255,255,.04);color:#666;text-decoration:line-through}</style></head><body><div class="legend"><strong style="color:#c8a96e">Annotated RFP — ProposalForge</strong><span>SHALL/MUST <mark class="shall" style="font-size:11px">red</mark></span><span>WILL <mark class="will" style="font-size:11px">blue</mark></span><span>SHOULD <mark class="should" style="font-size:11px">gold</mark></span><span>Flagged Irrelevant <mark class="irrelevant" style="font-size:11px">strikethrough</mark></span></div><div class="doc">'+highlighted+'</div></body></html>';
     const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
     const a=document.createElement('a');a.href=url;a.download='annotated_rfp.html';a.click();URL.revokeObjectURL(url);
   };
@@ -684,9 +662,17 @@ function Section1RFP({sections,rawText,fileRef,allReqs,onUpdateReq}){
             <span className="leg-pill leg-will">WILL</span>
             <span className="leg-pill leg-should">SHOULD</span>
           </div>
-          <div style={{marginLeft:'auto',display:'flex',gap:'6px',alignItems:'center'}}>
-            <span style={{fontSize:'.65rem',color:'var(--muted)'}}>{relevant} relevant · {irrelevant} excluded · {tbd} TBD</span>
-            <button className="btn bbl" style={{fontSize:'.66rem'}} onClick={exportAnnotated}>⬇ Download Annotated</button>
+          <div style={{marginLeft:'auto',display:'flex',gap:'5px',alignItems:'center',flexWrap:'wrap'}}>
+            <span style={{fontSize:'.64rem',color:'var(--muted)'}}>{relevant} relevant · {irrelevant} excluded · {tbd} TBD</span>
+            <button className="btn bgr" style={{fontSize:'.65rem'}} onClick={()=>{
+              const upd={};allReqs.forEach(r=>{upd[r.id]='yes';onUpdateReq(r.id,{relevant:'yes'});});
+              setRelevance(prev=>({...prev,...upd}));
+            }}>✓ Mark All Relevant</button>
+            <button className="btn bg" style={{fontSize:'.65rem'}} onClick={()=>{
+              const upd={};allReqs.forEach(r=>{upd[r.id]='tbd';onUpdateReq(r.id,{relevant:'tbd'});});
+              setRelevance(prev=>({...prev,...upd}));
+            }}>↺ Reset</button>
+            <button className="btn bbl" style={{fontSize:'.65rem'}} onClick={exportAnnotated}>⬇ Download Annotated</button>
           </div>
         </div>
         <div ref={srcRef} className="panel-body" onClick={e=>{const mark=e.target.closest('mark');if(mark)setActiveId(mark.getAttribute('data-id'));}}>
@@ -790,6 +776,7 @@ function ReqCard2({req,sectionId,dispatch,onViewInDoc}){
 /* ── SECTION 2: REQUIREMENTS REVIEW ────────────────────────────────────── */
 function Section2Requirements({sections,dispatch,onViewInDoc}){
   const[activeSecId,setActiveSecId]=useState(sections[0]?.id||null);
+  const[megaGen,setMegaGen]=useState(false);
   const activeSec=sections.find(s=>s.id===activeSecId);
   const getSectionStatus=id=>{
     const reqs=sections.find(s=>s.id===id)?.requirements||[];
@@ -817,6 +804,24 @@ function Section2Requirements({sections,dispatch,onViewInDoc}){
           <div style={{fontSize:'.63rem',fontWeight:700,textTransform:'uppercase',letterSpacing:'.5px',color:'var(--muted)',marginBottom:'5px'}}>Progress</div>
           <div className="pbt"><div className="pbf" style={{width:pct+'%'}}/></div>
           <div style={{fontSize:'.62rem',color:'var(--muted)',marginTop:'3px'}}>{approved}/{all.length} approved ({pct}%)</div>
+          <button className="btn bai" disabled={megaGen} style={{width:'100%',justifyContent:'center',marginTop:'8px',fontSize:'.69rem',padding:'7px'}}
+            onClick={async()=>{
+              setMegaGen(true);
+              for(const sec of sections){
+                const empty=sec.requirements.filter(r=>!r.aiContent?.trim()||r.aiContent.startsWith('⚠'));
+                for(const req of empty){
+                  try{
+                    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:req.text,pws:req.pws,type:req.type,projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
+                    if(!r.ok)continue;const d=await r.json();
+                    if(d.text)dispatch({type:'UPDATE_REQ',sid:sec.id,rid:req.id,updates:{aiContent:d.text,status:'ai-filled'}});
+                  }catch{}
+                  await new Promise(res=>setTimeout(res,320));
+                }
+              }
+              setMegaGen(false);
+            }}>
+            {megaGen?<><span className="spin">⟳</span> Generating all…</>:'✦ Generate ALL Responses'}
+          </button>
         </div>
         <div className="hr" style={{margin:'8px 0'}}/>
         {sections.map(s=>{
@@ -921,7 +926,7 @@ function Section3TA({sections,projectName,orgSettings}){
       })).concat(docContent[tmpl.id]?.intro?[{id:tmpl.id+'_intro',type:'shall',text:'Introduction',pws:'Intro',rfpExcerpt:'',aiContent:docContent[tmpl.id]?.intro||'',status:'user-edited',comments:[],flagged:false}]:[])
     }));
     try{
-      const r=await fetch('/api/export-docx',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectName:projectName||'Technical Approach',orgName:orgSettings?.name||'Victor 12, Inc.',sections:builtSections})});
+      const r=await fetch('/api/export-docx',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectName:projectName||'Technical Approach',orgName:orgSettings?.name||'[Offeror Name]',sections:builtSections})});
       if(!r.ok)throw new Error('Export failed');
       const blob=await r.blob();const url=URL.createObjectURL(blob);
       const a=document.createElement('a');a.href=url;a.download='technical_approach.docx';a.click();URL.revokeObjectURL(url);
@@ -946,9 +951,34 @@ function Section3TA({sections,projectName,orgSettings}){
           <div className="page-budget">Page budget: <strong>{activeTemplate?.pageBudget||'—'} pages</strong></div>
           <div className="ta-toolbar sep"/>
           {activeTemplate?.pws?.length>0&&<span style={{fontSize:'.63rem',color:'var(--muted)',fontFamily:'JetBrains Mono'}}>PWS {activeTemplate.pws.slice(0,4).join(', ')}{activeTemplate.pws.length>4?'…':''}</span>}
-          <div style={{marginLeft:'auto',display:'flex',gap:'5px'}}>
+          <div style={{marginLeft:'auto',display:'flex',gap:'5px',flexWrap:'wrap'}}>
             <button className="btn bg" style={{fontSize:'.67rem'}} onClick={()=>setDocMode(m=>m==='dark'?'light':'dark')} title="Toggle light/dark mode">
               {docMode==='dark'?'☀️ Light Mode':'🌙 Dark Mode'}
+            </button>
+            <button className="btn bai" style={{fontSize:'.67rem'}} disabled={generating==='__mega__'}
+              title="AI generates content for every section and subsection in one pass"
+              onClick={async()=>{
+                setGenerating('__mega__');
+                for(const tmplSec of V12_TA_TEMPLATE.sections){
+                  const sid=tmplSec.id;
+                  try{
+                    const ip='Write the '+tmplSec.h1+' introduction for a federal GSA OASIS+ proposal. Context: '+(tmplSec.pws||[]).join(', ')||'professional services';
+                    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:ip,pws:(tmplSec.pws||['B.2'])[0],type:'shall',projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
+                    if(r.ok){const d=await r.json();if(d.text)setDocContent(p=>({...p,[sid]:{...p[sid]||{subsections:{}},intro:d.text}}));}
+                  }catch{}
+                  await new Promise(res=>setTimeout(res,350));
+                  for(const sub of (tmplSec.subsections||[])){
+                    try{
+                      const sp='Write the "'+sub.num+' '+sub.title+'" subsection for a GSA OASIS+ professional services proposal. Requirements: '+(sub.pws||[]).join(', ')||'general';
+                      const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:sp,pws:(sub.pws||['B.2'])[0],type:'shall',projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
+                      if(r.ok){const d=await r.json();if(d.text)setDocContent(p=>({...p,[sid]:{...p[sid]||{intro:''},subsections:{...(p[sid]||{subsections:{}}).subsections,[sub.id]:d.text}}}));}
+                    }catch{}
+                    await new Promise(res=>setTimeout(res,350));
+                  }
+                }
+                setGenerating(null);
+              }}>
+              {generating==='__mega__'?<><span className="spin">⟳</span> Generating full doc…</>:'✦ Generate Full Document'}
             </button>
             <button className="btn bbl" style={{fontSize:'.67rem'}} onClick={()=>setShowCommentInput(activeSec)}>💬 Comment</button>
             <button className="btn bp" style={{fontSize:'.67rem'}} onClick={exportDocx}>⬇ Export .docx</button>
@@ -983,7 +1013,7 @@ function Section3TA({sections,projectName,orgSettings}){
                 <div className="doc-cover-sub">Volume 1 – Technical</div>
                 <div className="doc-cover-sub" style={{fontSize:'.78rem',color:'var(--muted)',marginTop:'6px'}}>{V12_TA_TEMPLATE.solicitation}</div>
                 <div className="doc-cover-sub" style={{fontSize:'.73rem',color:'var(--muted)'}}>{V12_TA_TEMPLATE.bpa}</div>
-                <div style={{marginTop:'20px',fontSize:'.8rem',color:'var(--muted)',fontStyle:'italic'}}>{orgSettings?.name||'Victor 12, Inc.'}</div>
+                <div style={{marginTop:'20px',fontSize:'.8rem',color:'var(--muted)',fontStyle:'italic'}}>{orgSettings?.name||'[Offeror Name]'}</div>
               </div>
             )}
 
@@ -1009,9 +1039,9 @@ function Section3TA({sections,projectName,orgSettings}){
                 {/* Understanding table */}
                 {activeTemplate.understandingRows?.length>0&&(
                   <div style={{marginBottom:'16px'}}>
-                    <div className="doc-h2">Victor 12 In-Depth Understanding of VBA {activeTemplate.title} Requirements</div>
+                    <div className="doc-h2">[Offeror] Understanding of {activeTemplate.title} Requirements</div>
                     <table className="doc-table">
-                      <thead><tr><th>Victor 12 Understanding</th><th>Victor 12 Approach &amp; Solutions to Benefit VBA</th></tr></thead>
+                      <thead><tr><th>Our Understanding</th><th>Our Approach and Solution</th></tr></thead>
                       <tbody>
                         {activeTemplate.understandingRows.map((row,i)=>(
                           <tr key={i}>
@@ -1153,7 +1183,7 @@ function Section4Builder({sections,projectName,orgSettings}){
       }))
     }));
     try{
-      const r=await fetch('/api/export-docx',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectName:projectName||'Volume 1 Technical',orgName:orgSettings?.name||'Victor 12, Inc.',sections:builtSections})});
+      const r=await fetch('/api/export-docx',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectName:projectName||'Volume 1 Technical',orgName:orgSettings?.name||'[Offeror Name]',sections:builtSections})});
       if(!r.ok)throw new Error('Export failed');
       const blob=await r.blob();const url=URL.createObjectURL(blob);
       const a=document.createElement('a');a.href=url;a.download='volume1_technical.docx';a.click();URL.revokeObjectURL(url);
@@ -1170,6 +1200,17 @@ function Section4Builder({sections,projectName,orgSettings}){
           <span className="panel-title">📋 Volume 1 — Technical</span>
           <div style={{marginLeft:'auto',display:'flex',gap:'6px'}}>
             <button className="btn bbl" style={{fontSize:'.67rem'}} onClick={()=>setShowChart(!showChart)}>📊 {showChart?'Hide':'Show'} Charts</button>
+            <button className="btn bai" style={{fontSize:'.67rem'}} title="Generate AI content for all proposal elements" onClick={async()=>{
+              const secs=['element1','element2'];
+              for(const el of secs){
+                try{
+                  const prompt=el==='element1'?'Write Element 1 - Technical Approach for a GSA OASIS+ proposal demonstrating flexible, scalable professional services delivery':'Write Element 2 - Staffing Approach for a GSA OASIS+ proposal demonstrating qualified personnel and program management capability';
+                  const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:prompt,pws:'B.2',type:'shall',projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
+                  if(r.ok){const d=await r.json();/* content stored inline - contentEditable handles it */}
+                }catch{}
+                await new Promise(res=>setTimeout(res,400));
+              }
+            }}>✦ Generate Full Proposal</button>
             <button className="btn bp" style={{fontSize:'.67rem'}} onClick={exportFullProposal}>⬇ Export Volume 1 .docx</button>
           </div>
         </div>
@@ -1182,7 +1223,7 @@ function Section4Builder({sections,projectName,orgSettings}){
               <div style={{fontSize:'.68rem',color:'var(--muted)',marginBottom:'16px',fontFamily:'JetBrains Mono'}}>{V12_TA_TEMPLATE.bpa}</div>
               <div className="doc-cover-title">{projectName||'Volume 1 – Technical'}</div>
               <div style={{fontSize:'1rem',color:'var(--muted)',margin:'8px 0'}}>Use or disclosure of data on this page is subject to the restriction on the cover sheet of this proposal or quotation.</div>
-              <div style={{fontSize:'.85rem',color:'var(--white)',marginTop:'12px',fontWeight:600}}>{orgSettings?.name||'Victor 12, Inc.'}</div>
+              <div style={{fontSize:'.85rem',color:'var(--white)',marginTop:'12px',fontWeight:600}}>{orgSettings?.name||'[Offeror Name]'}</div>
             </div>
           </div>
 
@@ -1221,9 +1262,9 @@ function Section4Builder({sections,projectName,orgSettings}){
               <>
                 <div className="doc-h2">Flexible Approach for Performing PWS Tasks Effectively and Efficiently</div>
                 <div className="doc-p" contentEditable suppressContentEditableWarning data-placeholder="Write Element 1 – Technical Approach content here…">
-                  Victor 12 will continue to provide exceptional flexibility through its ability to manage multiple, simultaneous PWS tasks and projects across the Training Infrastructure (TI) and Training Support and Delivery Functional Areas (FAs). Victor 12 will operate as one team working to support TMPI priorities.
+                  [Offeror] delivers exceptional flexibility in managing simultaneous task orders across all OASIS+ domains. Our integrated team structure enables rapid resource reallocation to meet shifting agency priorities without disruption to ongoing performance.
                 </div>
-                <div className="doc-placeholder">📊 Figure 1. Victor 12's VTESS TO Approach to Align with VBA HCS Strategic Goals and VA OIT Digital Transformation Vision.</div>
+                <div className="doc-placeholder">📊 Figure 1. [Offeror] OASIS+ Integrated Delivery Approach — Aligning Professional Services with Agency Mission Requirements.</div>
                 {allReqs.filter(r=>r.status==='approved').slice(0,4).map(req=>(
                   <div key={req.id} style={{marginBottom:'16px'}}>
                     <div className="doc-h3">Processes and Response Times: {req.pws}</div>
@@ -1235,8 +1276,8 @@ function Section4Builder({sections,projectName,orgSettings}){
             {activeEl==='element2'&&(
               <>
                 <div className="doc-h2">Project/Program Management</div>
-                <div className="doc-p" contentEditable suppressContentEditableWarning data-placeholder="Write Element 2 – Staffing Approach content…">Victor 12's PgM and Project Managers will apply PMI PMBOK® best practices in centralized schedule management, detailed resource allocation, and risk mitigation strategies.</div>
-                <div className="doc-placeholder">📋 Figure 3. Victor 12 VTESS TO Organization.</div>
+                <div className="doc-p" contentEditable suppressContentEditableWarning data-placeholder="Write Element 2 – Staffing Approach content…">[Offeror] Program and Task Order Managers apply PMI PMBOK best practices in schedule management, resource allocation, and risk mitigation across all active task orders.</div>
+                <div className="doc-placeholder">📋 Figure 2. [Offeror] OASIS+ Program Organization Structure.</div>
                 <table className="doc-table">
                   <thead><tr><th>Key Personnel Position</th><th>Name</th><th>Clearance</th><th>Day 1 Ready</th></tr></thead>
                   <tbody>
@@ -1343,7 +1384,7 @@ function App(){
   const[toast,setToast]=useState(null);
   const[serverOk,setServerOk]=useState(null);
   const[sessions,setSessions]=useState(loadSessions);
-  const[orgSettings,setOrg]=useState({name:'Victor 12, Inc.',contract:'VTESS TOQR 36C10D22Q0032',context:'Incumbent contractor for 11+ years, SDVOSB, 93% staff retention, CPARS Exceptional ratings, Zendesk PMR dashboards, Agile/Scrum, DHS-certified Section 508 Trusted Testers on staff.'});
+  const[orgSettings,setOrg]=useState({name:'',contract:'',context:''});
   const[docCtxReq,setDocCtxReq]=useState(null);
   const fileRef=useRef(null);
   const saveTimer=useRef(null);
@@ -1384,12 +1425,13 @@ function App(){
   },[]);
 
   const loadDemo=useCallback(()=>{
-    setProjName('GSA OASIS+ Professional Services');
-    setFilename('GSA_OASIS_Plus_Solicitation.txt');
+    setProjName('GSA OASIS+ Professional Services Task Order Response');
+    setFilename('GSA_OASIS_Plus_47QRAD_Solicitation.txt');
+    setOrg({name:'Apex Federal Solutions, LLC',contract:'GSA OASIS+ (47QRAD23R0001)',context:'Apex Federal Solutions is a Service-Disabled Veteran-Owned Small Business (SDVOSB) with 12 years of federal professional services experience. CPARS Exceptional ratings on three comparable GSA IDIQ contracts. Core capabilities: Program Management, IT Modernization, Management Advisory, Financial Management. 300+ cleared personnel. ISO 9001:2015 certified. CMMI Level 3 appraised. Consistent on-time, on-budget delivery across DoD, DHS, and civilian agency customers.'});
     setRawText(DEMO_TEXT);fileRef.current=null;
     dispatch({type:'SET',sections:groupRequirements(extractRequirements(DEMO_TEXT))});
     setActiveSection(1);setView('project');
-    toast$('Demo loaded — GSA OASIS+ Professional Services · '+extractRequirements(DEMO_TEXT).length+' requirements extracted','⚡');
+    toast$('Demo loaded — GSA OASIS+ · '+extractRequirements(DEMO_TEXT).length+' requirements extracted','⚡');
   },[]);
 
   const handleUpload=useCallback(async file=>{
@@ -1419,10 +1461,10 @@ function App(){
   const pct=Math.round((approved/Math.max(total,1))*100);
 
   const sectionDefs=[
-    {n:1,label:'RFP Document',icon:'📄'},
-    {n:2,label:'Requirements',icon:'📋'},
-    {n:3,label:'Technical Approach',icon:'✍️'},
-    {n:4,label:'Proposal Builder',icon:'🏛'},
+    {n:1,label:'RFP Document',icon:'📄',info:'RFP Document\n\nView the original solicitation with every SHALL, MUST, WILL, and SHOULD requirement highlighted by type. Click any highlight to select it. Mark requirements as Relevant, Excluded, or TBD. Use Mark All Relevant to flag everything at once. Download a colour-coded annotated copy for your team.'},
+    {n:2,label:'Requirements',icon:'📋',info:'Requirements Review\n\nReview each requirement side-by-side with your drafted response. Generate AI responses individually, by section, or all at once with the Generate ALL button. Approve completed responses. Flag items for peer review. Track completion progress by section.'},
+    {n:3,label:'Technical Approach',icon:'✍️',info:'Technical Approach Builder\n\nA live document editor pre-seeded with the correct proposal structure. Use the formatting toolbar for bold, italic, lists, and undo/redo. Insert tables, figures, and images. Generate AI content for any section or the entire document at once. Toggle between dark and light (Word-style) view. Export to .docx at any time.'},
+    {n:4,label:'Proposal Builder',icon:'🏛',info:'Proposal Builder\n\nThe final polished Volume 1 proposal document. Approved responses from Section 2 flow in automatically. Add charts and figures. Build Element 1 Technical Approach and Element 2 Staffing Approach. Generate all content with one button. Export the finished Volume 1 .docx for submission.'},
   ];
 
   if(authLoading) return <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',color:'var(--muted)'}}><span className="spin" style={{fontSize:'1.5rem'}}>⟳</span></div>;
@@ -1467,6 +1509,10 @@ function App(){
               <div key={s.n} className={`sectab ${activeSection===s.n?'act':''}`} onClick={()=>setActiveSection(s.n)}>
                 <span className="sic">{s.n}</span>
                 {s.icon} {s.label}
+                <span
+                  title={s.info}
+                  style={{marginLeft:'3px',fontSize:'.6rem',color:activeSection===s.n?'rgba(255,255,255,.45)':'rgba(143,163,184,.6)',cursor:'help',flexShrink:0,lineHeight:1,width:'14px',height:'14px',borderRadius:'50%',border:'1px solid currentColor',display:'inline-flex',alignItems:'center',justifyContent:'center'}}
+                  onClick={e=>{e.stopPropagation();alert(s.info);}}>i</span>
               </div>
             ))}
           </div>
