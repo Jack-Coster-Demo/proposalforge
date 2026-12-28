@@ -3,12 +3,13 @@
  * Proxies requests to Anthropic. API key stays server-side only.
  */
 
+const { requirePost, requireUser } = require('../lib/http');
+
+const MAX_INPUT_CHARS = 40000;
+
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin',  '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST')   return res.status(405).json({ error: 'Method not allowed' });
+  if (!requirePost(req, res)) return;
+  if (!(await requireUser(req, res))) return;
 
   const API_KEY = process.env.ANTHROPIC_API_KEY;
   if (!API_KEY) {
@@ -19,6 +20,13 @@ module.exports = async function handler(req, res) {
 
   const { requirement, pws, type, projectName, existingContent, orgContext } = req.body || {};
   if (!requirement) return res.status(400).json({ error: '"requirement" field is required' });
+  const fields = [requirement, pws, type, projectName, existingContent, orgContext];
+  if (fields.some(f => f != null && typeof f !== 'string')) {
+    return res.status(400).json({ error: 'Every field must be text' });
+  }
+  if (fields.reduce((sum, f) => sum + (f || '').length, 0) > MAX_INPUT_CHARS) {
+    return res.status(413).json({ error: 'That is too much text for one response. Shorten it and try again.' });
+  }
 
   const system = [
     'You are an expert government proposal writer specialising in federal contracting Technical Approach volumes (Volume 1).',
@@ -70,7 +78,7 @@ module.exports = async function handler(req, res) {
     if (!upstream.ok) {
       const errBody = await upstream.text();
       console.error('Anthropic ' + upstream.status + ':', errBody);
-      return res.status(upstream.status).json({ error: errBody });
+      return res.status(502).json({ error: 'AI writing is not available right now. Try again in a moment.' });
     }
 
     const data = await upstream.json();
@@ -80,7 +88,7 @@ module.exports = async function handler(req, res) {
 
   } catch (err) {
     console.error('generate error:', err);
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: 'Something went wrong. Try again in a moment.' });
   }
 };
 

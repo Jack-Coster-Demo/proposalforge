@@ -10,12 +10,10 @@
  * Response: { html: string, type: 'docx' | 'text' | 'pdf' }
  */
 
+const { requirePost } = require('../lib/http');
+
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin',  '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST')   return res.status(405).json({ error: 'Method not allowed' });
+  if (!requirePost(req, res)) return;
 
   const { filename = '', data, mime = '' } = req.body || {};
   if (!data) return res.status(400).json({ error: '"data" (base64) is required' });
@@ -39,7 +37,9 @@ module.exports = async function handler(req, res) {
         ],
       });
       // Inject inline styles so it looks good in our dark UI
+      // A Word file can hold script links; keep only ordinary web, mail and page links.
       let html = result.value
+        .replace(/ href="([^"]*)"/g, (attr, href) => /^(https?:|mailto:|tel:|#)/i.test(href) ? attr : '')
         .replace(/<h1>/g, '<h1 style="font-size:1.2rem;font-weight:700;margin:1.2em 0 .4em;color:#f2ede4;border-bottom:1px solid rgba(200,169,110,.3);padding-bottom:.3em">')
         .replace(/<h2>/g, '<h2 style="font-size:1rem;font-weight:700;margin:1em 0 .3em;color:#e8d5a3">')
         .replace(/<h3>/g, '<h3 style="font-size:.9rem;font-weight:600;margin:.8em 0 .25em;color:#c8a96e">')

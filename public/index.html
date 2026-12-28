@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ProposalForge — RFP Intelligence Platform</title>
+<meta name="description" content="Pull the requirements out of a federal RFP and draft a technical approach for each one.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.21.3/babel.min.js"></script>
@@ -465,6 +467,20 @@ const { useState, useRef, useEffect, useCallback, useReducer, useMemo } = React;
 const SUPA_URL = 'https://vqoghjtwmnekxivwyvbg.supabase.co';
 const SUPA_KEY = 'sb_publishable_TnAfaibMn2aOUDu2BVwAcw_8r4Ni3xp';
 const supa = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+
+/* AI writing needs a signed-in user, so send the session with the request. */
+async function authHeaders() {
+  const { data: { session } } = await supa.auth.getSession();
+  const headers = { 'Content-Type': 'application/json' };
+  if (session) headers.Authorization = 'Bearer ' + session.access_token;
+  return headers;
+}
+
+/* Text from an uploaded file is shown as HTML in places, so escape it first. */
+function emphasizeKeywords(text) {
+  return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\b(shall|must|will|should)\b/gi,'<em>$1</em>');
+}
 
 /* ── VICTOR 12 TA TEMPLATE ─────────────────────────────────────────────── */
 const V12_TA_TEMPLATE = {
@@ -1069,7 +1085,7 @@ function Section1RFP({sections,rawText,fileRef,allReqs,onUpdateReq}){
                 </div>
                 {req.id===activeId&&(
                   <div className="rcard-b">
-                    <div className="rcard-text" dangerouslySetInnerHTML={{__html:req.text.replace(/\b(shall|must|will|should)\b/gi,'<em>$1</em>')}}/>
+                    <div className="rcard-text" dangerouslySetInnerHTML={{__html:emphasizeKeywords(req.text)}}/>
                     <div className="rel-btns">
                       <button className={`rel-btn ${rel==='yes'?'yes':''}`} onClick={e=>{e.stopPropagation();setRel(req.id,'yes');}}>✓ Relevant</button>
                       <button className={`rel-btn ${rel==='no'?'no':''}`} onClick={e=>{e.stopPropagation();setRel(req.id,'no');}}>✕ Exclude</button>
@@ -1097,7 +1113,7 @@ function ReqCard2({req,sectionId,dispatch,onViewInDoc}){
   const generate=async()=>{
     setGenerating(true);upd({aiContent:'',status:'empty'});setGenTarget('');
     try{
-      const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:req.text,pws:req.pws,type:req.type,projectName:window.__pfProject||'',existingContent:(req.aiContent&&!req.aiContent.startsWith('\u26a0'))?req.aiContent:'',orgContext:window.__pfOrgCtx||''})});
+      const r=await fetch('/api/generate',{method:'POST',headers:await authHeaders(),body:JSON.stringify({requirement:req.text,pws:req.pws,type:req.type,projectName:window.__pfProject||'',existingContent:(req.aiContent&&!req.aiContent.startsWith('\u26a0'))?req.aiContent:'',orgContext:window.__pfOrgCtx||''})});
       if(!r.ok){const e=await r.json().catch(()=>({error:r.statusText}));throw new Error(e.error||r.statusText);}
       const d=await r.json();if(d.text)setGenTarget(d.text);else throw new Error('Empty response');
     }catch(e){setGenerating(false);upd({aiContent:'\u26a0 '+(e.message.includes('Failed to fetch')?'Cannot reach API.':e.message),status:'empty'});}
@@ -1110,7 +1126,7 @@ function ReqCard2({req,sectionId,dispatch,onViewInDoc}){
       <div className="rc-h">
         <span className={`rtag ${req.type}`}>{req.type}</span>
         <div style={{flex:1}}>
-          <div className="rc-text" dangerouslySetInnerHTML={{__html:req.text.replace(/\b(shall|must|will|should)\b/gi,'<em>$1</em>')}}/>
+          <div className="rc-text" dangerouslySetInnerHTML={{__html:emphasizeKeywords(req.text)}}/>
           <div className="rc-pws">{req.pws}</div>
         </div>
         <div style={{display:'flex',gap:'4px',flexShrink:0,marginTop:'1px'}}>
@@ -1155,7 +1171,7 @@ function Section2Requirements({sections,dispatch,onViewInDoc}){
     const sec=sections.find(s=>s.id===sid);if(!sec)return;
     const empty=sec.requirements.filter(r=>!r.aiContent?.trim()||r.aiContent.startsWith('\u26a0'));
     for(const req of empty){
-      try{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:req.text,pws:req.pws,type:req.type,projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});if(!r.ok)continue;const d=await r.json();if(d.text)dispatch({type:'UPDATE_REQ',sid,rid:req.id,updates:{aiContent:d.text,status:'ai-filled'}});}catch{}
+      try{const r=await fetch('/api/generate',{method:'POST',headers:await authHeaders(),body:JSON.stringify({requirement:req.text,pws:req.pws,type:req.type,projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});if(!r.ok)continue;const d=await r.json();if(d.text)dispatch({type:'UPDATE_REQ',sid,rid:req.id,updates:{aiContent:d.text,status:'ai-filled'}});}catch{}
       await new Promise(res=>setTimeout(res,350));
     }
   };
@@ -1176,7 +1192,7 @@ function Section2Requirements({sections,dispatch,onViewInDoc}){
                 const empty=sec.requirements.filter(r=>!r.aiContent?.trim()||r.aiContent.startsWith('⚠'));
                 for(const req of empty){
                   try{
-                    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:req.text,pws:req.pws,type:req.type,projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
+                    const r=await fetch('/api/generate',{method:'POST',headers:await authHeaders(),body:JSON.stringify({requirement:req.text,pws:req.pws,type:req.type,projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
                     if(!r.ok)continue;const d=await r.json();
                     if(d.text)dispatch({type:'UPDATE_REQ',sid:sec.id,rid:req.id,updates:{aiContent:d.text,status:'ai-filled'}});
                   }catch{}
@@ -1254,7 +1270,7 @@ function Section3TA({sections,projectName,orgSettings}){
     const pws=(sub?sub.pws:tmplSec?.pws||[]).join(', ');
     const relevantReqs=allReqs.filter(r=>r.relevant==='yes'&&(pws?pws.includes(r.pws?.match(/[\d.]+/)?.[0]||''):true)).slice(0,5).map(r=>r.text).join('\n');
     try{
-      const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      const r=await fetch('/api/generate',{method:'POST',headers:await authHeaders(),body:JSON.stringify({
         requirement:`Write the "${title}" section of the technical approach. PWS references: ${pws||'general'}. ${relevantReqs?'Relevant requirements:\n'+relevantReqs:''}`,
         pws:pws||'general',type:'shall',projectName:projectName||window.__pfProject||'',orgContext:window.__pfOrgCtx||''
       })});
@@ -1328,14 +1344,14 @@ function Section3TA({sections,projectName,orgSettings}){
                   const sid=tmplSec.id;
                   try{
                     const ip='Write the '+tmplSec.h1+' introduction for a federal GSA OASIS+ proposal. Context: '+(tmplSec.pws||[]).join(', ')||'professional services';
-                    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:ip,pws:(tmplSec.pws||['B.2'])[0],type:'shall',projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
+                    const r=await fetch('/api/generate',{method:'POST',headers:await authHeaders(),body:JSON.stringify({requirement:ip,pws:(tmplSec.pws||['B.2'])[0],type:'shall',projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
                     if(r.ok){const d=await r.json();if(d.text)setDocContent(p=>({...p,[sid]:{...p[sid]||{subsections:{}},intro:d.text}}));}
                   }catch{}
                   await new Promise(res=>setTimeout(res,350));
                   for(const sub of (tmplSec.subsections||[])){
                     try{
                       const sp='Write the "'+sub.num+' '+sub.title+'" subsection for a GSA OASIS+ professional services proposal. Requirements: '+(sub.pws||[]).join(', ')||'general';
-                      const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:sp,pws:(sub.pws||['B.2'])[0],type:'shall',projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
+                      const r=await fetch('/api/generate',{method:'POST',headers:await authHeaders(),body:JSON.stringify({requirement:sp,pws:(sub.pws||['B.2'])[0],type:'shall',projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
                       if(r.ok){const d=await r.json();if(d.text)setDocContent(p=>({...p,[sid]:{...p[sid]||{intro:''},subsections:{...(p[sid]||{subsections:{}}).subsections,[sub.id]:d.text}}}));}
                     }catch{}
                     await new Promise(res=>setTimeout(res,350));
@@ -1570,7 +1586,7 @@ function Section4Builder({sections,projectName,orgSettings}){
               for(const el of secs){
                 try{
                   const prompt=el==='element1'?'Write Element 1 - Technical Approach for a GSA OASIS+ proposal demonstrating flexible, scalable professional services delivery':'Write Element 2 - Staffing Approach for a GSA OASIS+ proposal demonstrating qualified personnel and program management capability';
-                  const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:prompt,pws:'B.2',type:'shall',projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
+                  const r=await fetch('/api/generate',{method:'POST',headers:await authHeaders(),body:JSON.stringify({requirement:prompt,pws:'B.2',type:'shall',projectName:window.__pfProject||'',orgContext:window.__pfOrgCtx||''})});
                   if(r.ok){const d=await r.json();/* content stored inline - contentEditable handles it */}
                 }catch{}
                 await new Promise(res=>setTimeout(res,400));
